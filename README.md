@@ -38,7 +38,7 @@ flowchart LR
 - Stabilises the orb: smaller pointer tilt, continuous ring angle, no competing float/translation effects or moving primary button.
 - Adds a subtle animated background. **Reduce motion** stops decorative movement, persists across screens, and resumes animation when disabled. System reduced-motion preferences are respected. Reading-drill timing is preserved.
 - Shares an explicit interface catalogue across English, Hindi, Bengali, Marathi and Telugu. Language selection updates landing navigation, instructions, examples, forms, FAQs and practice/profile/caregiver/dashboard labels. Names, authored notes and original practice phrases are preserved.
-- `scripts/i18n/interface.tsv` is the editable translation source; builds generate `frontend/src/interface.json` and the plain-HTML translation adapter. No translation API or online font request is required. Translations need native-speaker review before a patient pilot.
+- `scripts/i18n/interface.tsv` is the editable translation source; builds generate `frontend/src/interface.json` and the plain-HTML translation adapter. No translation API or online font request required. Translations need native-speaker review before a patient pilot.
 
 ## Quick Start
 
