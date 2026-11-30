@@ -8,7 +8,7 @@ import locales from "./locales.json";
 import { api, queue, formFor, syncQueue } from "./api";
 import { openMic, capture, speak, Recognition } from "./audio";
 import { Reveal, VoiceOrb, PhrasePreview, Week, SessionRail, Skeleton, Status } from "./ui";
-import { post, langName, Trend } from "./shared";
+import { post, langName, Trend, initials } from "./shared";
 import Plan from "./Plan";
 import Notes from "./Notes";
 export default function Dashboard({
@@ -23,12 +23,15 @@ export default function Dashboard({
     [includeDemo, setIncludeDemo] = useState(true),
     [invite, setInvite] = useState(""),
     [query, setQuery] = useState(""),
-    [daysCount, setDaysCount] = useState(14);
+    [daysCount, setDaysCount] = useState(14),
+    [queueItems, setQueueItems] = useState([]),
+    [digest, setDigest] = useState(null);
   const requestVersion = useRef(0);
   async function loadList() {
     try {
-      const ps = await api("/api/patients");
+      const [ps, q] = await Promise.all([api("/api/patients"), api("/api/therapist/queue").catch(() => ({ items: [] }))]);
       setPatients(ps);
+      setQueueItems(q?.items || []);
       if (ps.length) setSelected(s => s || ps[0].id);
     } catch (e) {
       setError(e.message);
@@ -38,8 +41,11 @@ export default function Dashboard({
     if (!selected) return;
     const version = ++requestVersion.current;
     try {
-      const d = await api("/api/patients/" + selected);
-      if (version === requestVersion.current) setData(d);
+      const [d, dg] = await Promise.all([api("/api/patients/" + selected), api("/api/patients/" + selected + "/digest").catch(() => null)]);
+      if (version === requestVersion.current) {
+        setData(d);
+        setDigest(dg);
+      }
     } catch (e) {
       if (version === requestVersion.current) setError(e.message);
     }
@@ -123,19 +129,25 @@ export default function Dashboard({
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder={tr("Find a patient\u2026")} aria-label={tr("Find a patient")} />
         </label>
         <div className="patient-list">
-          {searched.map((p, i) => <button className={p.id === selected ? "selected" : ""} key={p.id} onClick={() => {
-          setSelected(p.id);
-          setTab("overview");
-        }}>
+          {searched.map((p, i) => {
+            const qItem = queueItems.find(q => q.patient_id === p.id);
+            const subLine = qItem
+              ? (qItem.type === "unconfirmed" ? `${qItem.count} to review` : qItem.type === "phrase_approval" ? `${qItem.count} phrase(s)` : qItem.type === "decline" ? `Decline (${qItem.latest}%)` : "Missed 3+ days")
+              : langName(p.language);
+            return <button className={p.id === selected ? "selected" : ""} key={p.id} onClick={() => {
+              setSelected(p.id);
+              setTab("overview");
+            }}>
               <span className={"avatar tone" + i}>
-                {p.name.split(" ").map(x => x[0]).join("").slice(0, 2)}
+                {initials(p.name)}
               </span>
               <span>
                 <b>{p.name}</b>
-                <small>{langName(p.language)}</small>
+                <small>{subLine}</small>
               </span>
               {p.id === selected && <span className="selection-dot" />}
-            </button>)}
+            </button>;
+          })}
           {!searched.length && <p className="muted">{tr("No matching patients.")}</p>}
         </div>
         <div className="sidebar-bottom">
@@ -149,7 +161,7 @@ export default function Dashboard({
         </div>
         <div className="clinician">
           <span className="avatar">
-            {me.name.split(" ").map(x => x[0]).slice(0, 2).join("")}
+            {initials(me.name)}
           </span>
           <div>
             <b>{me.name}</b>
@@ -181,6 +193,9 @@ export default function Dashboard({
           </div>
           <button className="secondary" onClick={exportReport} disabled={!data}>
             <Download size={18} />{tr("Export CSV")}</button>
+          <button className="secondary" onClick={() => window.print()} disabled={!data}>
+            {tr("Print report")}
+          </button>
           {data && <a className="secondary" style={{
           display: "inline-flex",
           alignItems: "center",
@@ -227,6 +242,40 @@ export default function Dashboard({
             </button>
           </Reveal>}
         {!data && patients.length > 0 && <Skeleton />}
+        {queueItems.length > 0 && <Reveal className="panel needs-today-card">
+            <div className="panel-head">
+              <h2>{tr("Needs you today")}</h2>
+              <span className="pill">{queueItems.length}</span>
+            </div>
+            <ul className="queue-action-list">
+              {queueItems.slice(0, 6).map((q, idx) => <li key={idx}>
+                  <button type="button" className="queue-item-btn" onClick={() => {
+                    setSelected(q.patient_id);
+                    if (q.type === "unconfirmed") setTab("review");
+                    else if (q.type === "phrase_approval") setTab("pack");
+                    else setTab("overview");
+                  }}>
+                    <strong>{q.patient_name}</strong>
+                    <span>
+                      {q.type === "unconfirmed" ? `${q.count} unconfirmed` : q.type === "phrase_approval" ? `${q.count} phrase(s) to approve` : q.type === "decline" ? `3-session decline (${q.latest}%)` : "Missed 3+ days"}
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                </li>)}
+            </ul>
+          </Reveal>}
+        {digest && <Reveal className="panel digest-card">
+            <div className="panel-head">
+              <h2>{tr("Auto weekly digest")}</h2>
+              <button type="button" className="secondary" onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(digest.digest_text);
+                  setToast(tr("Copied"));
+                } catch {}
+              }}>{tr("Copy code")}</button>
+            </div>
+            <p>{digest.digest_text}</p>
+          </Reveal>}
         {!patients.length && !error && <div className="panel empty">
             <Users />
             <h2>{tr("Your care space is ready.")}</h2>
@@ -315,7 +364,7 @@ export default function Dashboard({
                         <span>{tr("Days with practice")}</span>
                         <b>
                           {new Set(recent.map(a => a.created.slice(0, 10))).size}
-                          <small>/ {daysCount}{tr("days")}</small>
+                          <small>/ {daysCount} {tr("days")}</small>
                         </b>
                         <p>{tr("Every day is a new opportunity.")}</p>
                       </div>
@@ -342,6 +391,9 @@ export default function Dashboard({
                         <button className="text-button" onClick={() => setTab("review")}>{tr("Take a closer listen")}</button>
                       </div>
                     </div>
+                    {filtered.some(a => a.mock) && <div className="metric-note" style={{ marginBottom: 10 }}>
+                      <AlertCircle size={15} /> {tr("Simulated demo data is shown for preview and labeled separately from real recordings.")}
+                    </div>}
                     <div className="charts">
                       <Trend attempts={filtered} metric="delta" label="Finding a steadier voice" unit="dB vs baseline" color="#205bb0" daysCount={daysCount} />
                       <Trend attempts={filtered} metric="recognition" label="Everyday words, recognised" unit="% phrase match" color="#08768a" daysCount={daysCount} />
@@ -354,7 +406,7 @@ export default function Dashboard({
                         <p>{tr("A little context behind every attempt.")}</p>
                       </div>
                       <span className="pill">
-                        {recent.length}{tr("attempts in this period")}</span>
+                        {recent.length} {tr("attempts in this period")}</span>
                     </div>
                     <Attempts rows={recent.slice(0, 20)} reload={load} />
                   </>}

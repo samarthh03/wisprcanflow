@@ -110,7 +110,24 @@ export default function Plan({
           <Plus />{tr("Add phrase")}</button>
         <button type="button" className="secondary" onClick={exportPack}>
           <Download />{tr("Export pack")}</button>
+        <button type="button" className="secondary" disabled={busy} onClick={async () => {
+          setBusy(true);
+          try {
+            await post("/api/patients/" + patient.id + "/approve-phrases");
+            saved();
+          } catch (err) {
+            setError(err.message);
+          } finally {
+            setBusy(false);
+          }
+        }}>
+          <Check />{tr("Approve all")}</button>
         <button className="primary" disabled={busy}>{tr("Save plan")}</button>
+      {phrases[0]?.text && <div className="panel" style={{ marginTop: 12, background: "#f5fafc", width: "100%" }}>
+          <small className="muted">{tr("Patient preview")}</small>
+          <p style={{ fontSize: 18, fontWeight: 600, margin: "4px 0 0" }}>{phrases[0].text}</p>
+          {phrases[0].roman && <p className="muted" style={{ margin: "2px 0 0" }}>{phrases[0].roman}</p>}
+        </div>}
       </div>
       <p className="microcopy">{tr("Patient sessions use the first five phrases. Language is fixed in the patient profile.")}</p>
     </form>;

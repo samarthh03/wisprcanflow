@@ -3,12 +3,13 @@
 import { tr } from "./i18n";
 import React, { useState, useEffect, useRef } from "react";
 import { MotionConfig, AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Mic, Volume2, Check, Pause, RotateCcw, ShieldCheck, Heart, Activity, WifiOff, CheckCircle2, Plus, MessageCircle, Sun, Clock, Star, Trash2 } from "lucide-react";
+import { Mic, Volume2, Check, Pause, RotateCcw, ShieldCheck, Heart, Activity, WifiOff, CheckCircle2, Plus, MessageCircle, Sun, Clock, Star, Trash2, CalendarDays, HelpCircle, BarChart3, Sparkles } from "lucide-react";
 import locales from "./locales.json";
-import { api, queue, formFor, syncQueue } from "./api";
+import { api, queue, formFor, syncQueue, dictateAudio } from "./api";
 import { openMic, capture, speak, Recognition } from "./audio";
-import { Reveal, VoiceOrb, PhrasePreview, Week, Status } from "./ui";
-import { post, langName } from "./shared";
+import { Reveal, VoiceOrb, PhrasePreview, Status } from "./ui";
+import { post, langName, shortDisplayName } from "./shared";
+import PatientTabs from "./PatientTabs";
 export default function Patient({
   me,
   config,
@@ -41,6 +42,12 @@ export default function Patient({
     [newPhrase, setNewPhrase] = useState(""),
     [newShare, setNewShare] = useState(false),
     [dictating, setDictating] = useState(false),
+    [dictateNote, setDictateNote] = useState(""),
+    [tab, setTab] = useState("today"),
+    [fatiguePrompt, setFatiguePrompt] = useState(false),
+    [typedFallback, setTypedFallback] = useState(""),
+    [srAnnouncement, setSrAnnouncement] = useState(""),
+    // "today" | "talk" | "progress" | "help"
     [setupStep, setSetupStep] = useState(() => {
       if (me.id?.startsWith("demo-") || me.demo_history) return -1;
       return localStorage.getItem("setup-done-" + me.id) ? -1 : 0;
@@ -95,6 +102,7 @@ export default function Patient({
     accepting = useRef(false),
     stepVersion = useRef(0),
     heardText = useRef(""),
+    consecutiveFails = useRef(0),
     myAudioRef = useRef(null);
   packRef.current = activePack;
   modeRef.current = mode;
@@ -264,7 +272,7 @@ export default function Patient({
         method: "POST",
         body: formFor(item)
       });
-      setUploadState("sent");
+      setUploadState(["silence", "noise"].includes(res.status) ? "" : res.status === "review" ? "failed" : "sent");
       return res;
     } catch (e) {
       if (navigator.onLine && !/fetch|network|offline/i.test(e.message)) {
@@ -326,10 +334,15 @@ export default function Patient({
       if (ac.signal.aborted || ver !== stepVersion.current) return;
       setResult(res);
       if (res.status === "silence" || res.status === "noise") {
+        consecutiveFails.current += 1;
+        if (consecutiveFails.current >= 2) setFatiguePrompt(true);
         setStage("retry");
+        setSrAnnouncement(t[res.status]);
         await say(t[res.status], ac.signal);
         return;
       }
+      consecutiveFails.current = 0;
+      setFatiguePrompt(false);
       if (res.status === "queued") {
         const quiet = recording.metrics.voiced < 0.25 || recording.metrics.db < -65;
         if (quiet || recording.metrics.db - recording.metrics.noise < 10) {
@@ -405,6 +418,7 @@ export default function Patient({
       setStage("feedback");
       const ac = controller.current;
       const msg = r.status === "review" ? t.review : result.simulated ? t.demo : feedbackSuggestion(result);
+      setSrAnnouncement(`Result: ${result.color || "review"}, ${msg}`);
       await say(msg, ac.signal);
       if (!ac.signal.aborted) {
         if (!result.simulated && (result.color !== "green" || r.status === "review")) setStage("retry");else next();
@@ -513,23 +527,79 @@ export default function Patient({
       setError(err.message);
     }
   }
-  function dictatePersonal() {
-    if (!Recognition || dictating) return;
-    const r = new Recognition();
-    r.lang = me.language;
-    r.interimResults = false;
+  async function dictatePersonal() {
+    if (dictating) return;
     setDictating(true);
-    r.onresult = ev => {
-      const txt = ev.results[0]?.[0]?.transcript?.trim() || "";
-      if (txt) setNewPhrase(txt);
-      setDictating(false);
-    };
-    r.onerror = r.onend = () => setDictating(false);
+    setDictateNote("");
+    let browserText = "";
+    if (Recognition) {
+      try {
+        const r = new Recognition();
+        r.lang = me.language;
+        r.interimResults = false;
+        r.onresult = ev => { browserText = ev.results[0]?.[0]?.transcript?.trim() || ""; };
+        r.start();
+        setTimeout(() => { try { r.stop(); } catch {} }, 4500);
+      } catch {}
+    }
     try {
-      r.start();
+      const s = await openMic();
+      try {
+        const { blob } = await capture(s, { maxSeconds: 5, autoStop: true, noise: -60 });
+        const res = await dictateAudio(blob, me.language, browserText);
+        if (res.transcript) {
+          setNewPhrase(res.transcript);
+          setDictateNote(res.source);
+        } else if (res.reason === "key_not_set") {
+          setDictateNote("key_not_set");
+        }
+      } finally {
+        s.getTracks().forEach(x => x.stop());
+      }
     } catch {
+      if (browserText) {
+        setNewPhrase(browserText);
+        setDictateNote("device");
+      } else {
+        setDictateNote("key_not_set");
+      }
+    } finally {
       setDictating(false);
     }
+  }
+  function todayPlanPack() {
+    const unclearTargets = new Set(
+      historyAttempts
+        .filter(a => !a.mock && ["amber", "red", "review"].includes(a.payload?.color))
+        .map(a => a.target)
+    );
+    const prioritized = defaultPack.filter(p => unclearTargets.has(p.text));
+    const rest = defaultPack.filter(p => !unclearTargets.has(p.text));
+    return [...prioritized, ...rest].slice(0, 3);
+  }
+  function downloadReminderIcs() {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + 1);
+    const ymd = dt.toISOString().slice(0, 10).replace(/-/g, "");
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//OurSolution//SpeechPractice//EN",
+      "BEGIN:VEVENT",
+      `DTSTART:${ymd}T090000`,
+      `DTEND:${ymd}T091000`,
+      "RRULE:FREQ=DAILY",
+      `SUMMARY:${tr("Today's plan")} - ${tr("About 5 minutes")}`,
+      `DESCRIPTION:${t.homePractice || "Daily speech practice"}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "daily-speech-practice.ics";
+    a.click();
+    URL.revokeObjectURL(url);
   }
   function notePracticeTarget() {
     const noteText = (me.notes?.[0]?.text || "").toLowerCase();
@@ -704,8 +774,8 @@ export default function Patient({
                 </div>
                 {stage === "done" && <div className="completion-summary">
                     <CheckCircle2 size={24} />
-                    <strong>{total}</strong>
-                    {t.completed}
+                    <strong>You practised {total} phrases today</strong>
+                    <span>{t.completed} — {t.end}</span>
                   </div>}
                 {!me.consent && <Status type="error">
                     <a href="#settings">{t.consentLink}</a>
@@ -746,6 +816,46 @@ export default function Patient({
                     {current.kind === "sentence" ? activePack[current.index]?.text : me.language === "hi-IN" ? "आआआ" : "aaaah"}
                   </h2>
                   {current.kind === "sentence" && activePack[current.index]?.roman && <p className="roman">{activePack[current.index].roman}</p>}
+                  {stage === "recording" && (() => {
+                    const condId = me.condition || "parkinsons";
+                    const pct = Math.max(4, Math.min(100, Math.round(((level + 65) / 55) * 100)));
+                    const targetDb = (baseline.current ?? -42) + (me.target ?? 6);
+                    const targetPct = Math.max(15, Math.min(92, Math.round(((targetDb + 65) / 55) * 100)));
+                    const hitTarget = pct >= targetPct;
+                    if (condId === "parkinsons") {
+                      return <div className="live-meter-box" aria-label={tr("Live loudness")}>
+                        <div className="live-meter-head">
+                          <span>{tr("Live loudness")}</span>
+                          <strong className={hitTarget ? "ok" : ""}>{Math.round(level)} dBFS {hitTarget ? "✓" : ""}</strong>
+                        </div>
+                        <div className="live-meter-track">
+                          <div className={`live-meter-fill ${hitTarget ? "ok" : ""}`} style={{ width: pct + "%" }} />
+                          <div className="live-meter-target" style={{ left: targetPct + "%" }} title="Target" />
+                        </div>
+                      </div>;
+                    }
+                    if (condId === "stuttering") {
+                      const pmin = me.pace_min ?? 70, pmax = me.pace_max ?? 130;
+                      const zone = pct > 75 ? tr("Too fast") : pct < 22 ? tr("Too slow") : tr("Steady pace");
+                      return <div className="live-meter-box" aria-label={tr("Speaking pace")}>
+                        <div className="live-meter-head">
+                          <span>{tr("Speaking pace")} ({pmin}–{pmax} wpm)</span>
+                          <strong className={pct >= 22 && pct <= 75 ? "ok" : ""}>{zone}</strong>
+                        </div>
+                        <div className="live-meter-track">
+                          <div className="live-pace-zone" style={{ left: "22%", width: "53%" }} />
+                          <div className="live-pace-needle" style={{ left: pct + "%" }} />
+                        </div>
+                      </div>;
+                    }
+                    return <div className="live-wave-box" aria-label="Voice waveform">
+                      {Array.from({ length: 15 }, (_, k) => {
+                        const dist = Math.abs(k - 7) / 7;
+                        const h = Math.max(16, Math.min(100, Math.round(pct * (1 - dist * 0.55))));
+                        return <span key={k} style={{ height: h + "%" }} />;
+                      })}
+                    </div>;
+                  })()}
                 </motion.div>
               </AnimatePresence>
 
@@ -821,14 +931,30 @@ export default function Patient({
                   <Pause /> {t.stop}
                 </button>
               </div>
+              {fatiguePrompt && <div className="fatigue-banner" role="status">
+                  <span>Need a breather? Take a short rest anytime.</span>
+                  <button type="button" className="secondary" onClick={() => { setFatiguePrompt(false); finish(true); }}>
+                    Take a rest
+                  </button>
+                </div>}
+              <span className="sr-only" aria-live="polite">{srAnnouncement}</span>
             </div>)}
 
           {stage === "permission" && <div className="permission-card" role="alert">
               <h3>{t.micRecoveryTitle}</h3>
               <p>{t.micRecoverySteps}</p>
-              <button type="button" className="chip-button" onClick={() => start(defaultPack, "pack")}>
-                <RotateCcw size={20} /> {t.retry}
-              </button>
+              <div className="button-row" style={{ marginTop: 10, justifyContent: "flex-start" }}>
+                <button type="button" className="chip-button" onClick={() => start(defaultPack, "pack")}>
+                  <RotateCcw size={20} /> {t.retry}
+                </button>
+                <button type="button" className="chip-button ghost" onClick={() => { setStage("ready"); setTab("talk"); }}>
+                  {tr("Everyday voice board")}
+                </button>
+              </div>
+              <form className="my-phrases-form" style={{ marginTop: 12 }} onSubmit={e => { e.preventDefault(); if (typedFallback.trim()) { say(typedFallback.trim()); setTypedFallback(""); } }}>
+                <input value={typedFallback} placeholder="Type a phrase to speak aloud instead..." onChange={e => setTypedFallback(e.target.value)} />
+                <button type="submit" className="chip-button ghost"><Volume2 size={18} /> {t.listen}</button>
+              </form>
             </div>}
           {error && <Status type="error">{error}</Status>}
           {!active && <div className="practice-footnote">
@@ -837,95 +963,16 @@ export default function Patient({
             </div>}
         </Reveal>
 
-        {/* 2. Your therapist's message + 3. Your week */}
-        {!active && <div className="patient-secondary-grid">
-            <Reveal className="therapist-card" delay={0.08}>
-              <div className="card-title">
-                <h3>{t.therapistNote}</h3>
-                <span className="feature-icon peach"><Heart size={20} /></span>
-              </div>
-              <p className="encouragement">
-                {me.notes?.[0]?.text || (me.language === "hi-IN" ? "अपना समय लें। आराम से अभ्यास करें।" : t.hint)}
-              </p>
-              <div className="button-row" style={{
-            marginTop: 12,
-            justifyContent: "flex-start"
-          }}>
-                <button type="button" className="chip-button" onClick={() => say(me.notes?.[0]?.text || t.hint)}>
-                  <Volume2 size={18} /> {t.listen}
-                </button>
-                <button type="button" className="chip-button ghost" disabled={!me.consent} onClick={() => start(notePracticeTarget(), "single")}>
-                  <Mic size={18} /> {t.practiseThis}
-                </button>
-              </div>
-              {me.notes?.[0]?.audio && <audio controls src={"/api/audio/" + me.notes[0].id} style={{
-            marginTop: 10,
-            width: "100%"
-          }} />}
-              <div className="therapist-signature">
-                <span className="avatar">
-                  {(me.therapist_name || tr("Speech therapist")).split(" ").map(x => x[0]).slice(0, 2).join("")}
-                </span>
-                <strong>{me.therapist_name || tr("Your therapist")}</strong>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.12}>
-              <Week days={me.practice_days || []} language={me.language} simulated={me.demo_history} />
-              {todayAttempt && earlierAttempt && <div className="p-card earlier-vs-today" style={{
-            marginTop: 12
-          }}>
-                  <strong>{t.earlierVsToday}</strong>
-                  <div className="button-row" style={{
-              marginTop: 8,
-              justifyContent: "flex-start"
-            }}>
-                    <button type="button" className="chip-button ghost" onClick={() => new Audio("/api/audio/" + earlierAttempt.id).play().catch(() => {})}>
-                      <Volume2 size={18} /> {t.playEarlier}
-                    </button>
-                    <button type="button" className="chip-button" onClick={() => new Audio("/api/audio/" + todayAttempt.id).play().catch(() => {})}>
-                      <Volume2 size={18} /> {t.playToday}
-                    </button>
-                  </div>
-                </div>}
-            </Reveal>
-          </div>}
-
-        {/* My phrases */}
-        {!active && <Reveal className="p-card my-phrases-card" delay={0.15}>
-            <div className="card-title">
-              <h3>{t.myPhrases}</h3>
-            </div>
-            <form className="my-phrases-form" onSubmit={addPersonalPhrase}>
-              <input value={newPhrase} maxLength={300} placeholder={t.addMyPhrase} onChange={e => setNewPhrase(e.target.value)} />
-              {Recognition && <button type="button" className="chip-button ghost" onClick={dictatePersonal} disabled={dictating}>
-                  <Mic size={18} /> {dictating ? t.listening : t.speak}
-                </button>}
-              <label className="share-toggle">
-                <input type="checkbox" checked={newShare} onChange={e => setNewShare(e.target.checked)} />
-                <span>{t.shareWithTherapist}</span>
-              </label>
-              <button type="submit" className="chip-button">
-                <Plus size={18} /> {t.addMyPhrase}
-              </button>
-            </form>
-            {personalPhrases.length > 0 && <ul className="my-phrases-list">
-                {personalPhrases.map(item => <li key={item.id}>
-                    <span>{item.text}</span>
-                    <div className="my-phrases-actions">
-                      <button type="button" className="chip-button" onClick={() => start([item], "single")}>
-                        <Mic size={16} /> {t.practiseThis}
-                      </button>
-                      <button type="button" className="chip-button ghost" onClick={() => toggleSharePersonal(item)}>
-                        {item.shared ? tr("Shared") : tr("Private")}
-                      </button>
-                      <button type="button" className="icon-button" aria-label={tr("Delete phrase")} onClick={() => deletePersonal(item)}>
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </li>)}
-              </ul>}
-          </Reveal>}
+        {!active && <PatientTabs
+          tab={tab} setTab={setTab} me={me} t={t}
+          todayPlanPack={todayPlanPack} notePracticeTarget={notePracticeTarget}
+          start={start} say={say} downloadReminderIcs={downloadReminderIcs}
+          personalPhrases={personalPhrases} newPhrase={newPhrase} setNewPhrase={setNewPhrase}
+          newShare={newShare} setNewShare={setNewShare}
+          dictating={dictating} dictateNote={dictateNote} dictatePersonal={dictatePersonal}
+          addPersonalPhrase={addPersonalPhrase} toggleSharePersonal={toggleSharePersonal} deletePersonal={deletePersonal}
+          todayAttempt={todayAttempt} earlierAttempt={earlierAttempt} defaultPack={defaultPack}
+        />}
 
         <div className="session-notices">
           {!online && <Status>
@@ -953,12 +1000,11 @@ export default function Patient({
               <ShieldCheck size={20} />
               {t.privacy}
             </p>
-            {me.caregiver === 1 && <a className="family-card" href="#caregiver" style={{
-          marginTop: 12
-        }}>
+            {me.caregiver === 1 && <a className="family-card" href="#caregiver" style={{ marginTop: 12 }}>
                 <strong>{t.family}</strong>
               </a>}
           </Reveal>
         </aside>}
-    </main>;
+
+          </main>;
 }

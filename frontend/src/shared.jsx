@@ -13,8 +13,17 @@ const post = (path, body) => api(path, {
   body: body === undefined ? undefined : JSON.stringify(body)
 });
 const langName = c => locales[c]?.name || c;
+const initials = (name = "") => {
+  const parts = String(name).replace(/[()]/g, " ").trim().split(/\s+/).filter(w => w && !/^(dr|mr|ms|mrs)\.?$/i.test(w));
+  return (parts.slice(0, 2).map(w => w[0]).join("") || "SL").toUpperCase();
+};
+const shortDisplayName = (name = "") => {
+  const s = String(name).trim();
+  if (/^(dr|mr|ms|mrs)\.?\s+/i.test(s)) return s;
+  return s.split(/\s+/)[0] || s;
+};
 function Brand() {
-  return <a className="brand" href="#patient" aria-label={tr("Our solution home")}>
+  return <a className="brand" href="#patient" aria-label={tr("SpeechLoop home")}>
       <span className="brand-symbol">
         <i />
         <i />
@@ -22,11 +31,11 @@ function Brand() {
         <i />
       </span>
       <span>
-        Our solution
+        SpeechLoop
       </span>
     </a>;
 }
-export { post, langName, Brand };
+export { post, langName, Brand, initials, shortDisplayName };
 export function Trend({
   attempts,
   metric,

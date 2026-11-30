@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Our solution | Speech practice at home, in your language</title>
+<title>SpeechLoop | Speech practice at home, in your language</title>
 <meta name="description" content="Daily speech practice at home for Parkinson's, stuttering, apraxia and aphasia, in Hindi, Bengali, Marathi, Telugu and English. A voice guide, everyday phrases and a linked speech therapist.">
 <meta name="theme-color" content="#f6f7f9">
-<meta property="og:title" content="Our solution | Speech practice at home">
+<meta property="og:title" content="SpeechLoop | Speech practice at home">
 <meta property="og:description" content="One big button, a calm voice guide and everyday phrases, with a speech therapist watching progress.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231d5fd0%27/%3E%3Cpath d=%27M9 13v6M13 10v12M17 7v18M21 10v12M25 13v6%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
@@ -22,11 +22,12 @@
 <div class="sky" id="sky" aria-hidden="true"><span class="b b1"></span><span class="b b2"></span><span class="b b3"></span><svg class="sky-rings" viewBox="0 0 800 800" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="400" cy="400" r="170" stroke-width="1"/><circle cx="400" cy="400" r="250" stroke-width="1" stroke-dasharray="6 10"/><circle cx="400" cy="400" r="340" stroke-width="1"/></svg></div>
 <header class="top onsky" id="top">
   <div class="wrap bar">
-    <a class="brand" href="#main" aria-label="Our solution, back to top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Our solution</a>
-    <nav class="nav" aria-label="Sections">
+    <a class="brand" href="#main" aria-label="SpeechLoop, back to top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>SpeechLoop</a>
+    <nav class="nav" id="topNav" aria-label="Sections">
       <a href="#conditions">Conditions</a><a href="#session">How it works</a><a href="#therapists">Therapists</a><a href="#join">Join</a><a href="#faq">Questions</a><a href="#contact">Contact</a>
     </nav>
     <div class="bar-actions">
+      <button class="ghost nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="topNav">Menu</button>
       <button class="ghost" id="calm" type="button" aria-pressed="false">Reduce motion</button>
       <button class="btn line small" type="button" data-open="signin">Sign in</button>
     </div>
@@ -87,9 +88,25 @@
       <h2 id="condTitle">Each condition gets its own drills, measures and tone.</h2>
       <p class="sub">Open a card to try a short version of the drill. Your therapist picks the plan and can change every phrase.</p>
     </div>
-    <div class="conds rv" id="conds">
-      <details class="cond" data-c="parkinsons">
+    <div class="cond-toolbar rv">
+      <div class="cond-dots" id="condDots" role="tablist" aria-label="Choose a condition">
+        <button type="button" class="cond-dot on" data-idx="0">Parkinson's</button>
+        <button type="button" class="cond-dot" data-idx="1">Stuttering</button>
+        <button type="button" class="cond-dot" data-idx="2">Childhood apraxia</button>
+        <button type="button" class="cond-dot" data-idx="3">Aphasia</button>
+      </div>
+      <div class="cond-arrows">
+        <button type="button" class="cond-nav" id="condPrev" aria-label="Previous condition">←</button>
+        <button type="button" class="cond-nav" id="condNext" aria-label="Next condition">→</button>
+      </div>
+    </div>
+    <div class="conds conds-horiz rv" id="conds">
+      <details class="cond is-active" data-c="parkinsons" open>
         <summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 7v10M19 10v4"/></svg></span><span><h3>Parkinson's</h3><p class="focus">Loudness and clarity</p></span><span class="plus" aria-hidden="true"></span></summary>
+        <div class="cond-popup">
+          <div class="cond-stat"><b>10M+</b><span>affected worldwide (WHO)</span></div>
+          <p><strong>What happens:</strong> Reduced vocal fold closure and breath support cause speech to become quiet (hypophonia), breathy, or monotone — even when the person feels they are speaking normally.</p>
+        </div>
         <div class="demo">
           <p>A comfortable "aaah" sets your baseline. Then a strong "aaah" aims a little higher, and everyday sentences are read clearly.</p>
           <ul class="drills"><li>Baseline "aaah"</li><li>Loud "aaah", 5 seconds</li><li>Five sentences</li></ul>
@@ -101,8 +118,12 @@
           </div>
         </div>
       </details>
-      <details class="cond" data-c="stuttering">
+      <details class="cond" data-c="stuttering" open>
         <summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3l2-5 3 10 2-5h8"/></svg></span><span><h3>Stuttering</h3><p class="focus">Pace and fluency</p></span><span class="plus" aria-hidden="true"></span></summary>
+        <div class="cond-popup">
+          <div class="cond-stat"><b>80M+</b><span>affected (~1% of adults, 5% of children — NIDCD)</span></div>
+          <p><strong>What happens:</strong> Speech timing disrupts smooth airflow, leading to sound repetitions, prolongations, or silent blocks when starting words — especially under time pressure.</p>
+        </div>
         <div class="demo">
           <p>A guide moves one word at a time at a calm pace. Read along with it. Green means a pace between 70 and 130 words a minute.</p>
           <ul class="drills"><li>Paced reading</li><li>Easy onsets</li><li>Everyday sentences</li></ul>
@@ -113,8 +134,12 @@
           </div>
         </div>
       </details>
-      <details class="cond" data-c="apraxia">
+      <details class="cond" data-c="apraxia" open>
         <summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="5" height="8" rx="2"/><rect x="10" y="8" width="5" height="8" rx="2"/><rect x="17" y="8" width="4" height="8" rx="2"/></svg></span><span><h3>Childhood apraxia</h3><p class="focus">Sound sequences and word shaping</p></span><span class="plus" aria-hidden="true"></span></summary>
+        <div class="cond-popup">
+          <div class="cond-stat"><b>1–2 in 1,000</b><span>children affected (ASHA)</span></div>
+          <p><strong>What happens:</strong> The brain knows the word, but motor planning signals to the lips, jaw, and tongue get scrambled — making multi-syllable sequences hard to coordinate consistently.</p>
+        </div>
         <div class="demo">
           <p>Short chains of sounds grow one step at a time. The child hears each chain first, then says it back in order.</p>
           <ul class="drills"><li>Syllable chains</li><li>Word shaping</li><li>Short words</li></ul>
@@ -124,8 +149,12 @@
           </div>
         </div>
       </details>
-      <details class="cond" data-c="aphasia">
+      <details class="cond" data-c="aphasia" open>
         <summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M9 10h.01M13 10h.01"/></svg></span><span><h3>Aphasia</h3><p class="focus">Word finding</p></span><span class="plus" aria-hidden="true"></span></summary>
+        <div class="cond-popup">
+          <div class="cond-stat"><b>1 in 3</b><span>stroke survivors experience aphasia (NIDCD)</span></div>
+          <p><strong>What happens:</strong> Language pathways after stroke or brain injury make retrieving everyday words difficult, even when intelligence and understanding remain intact.</p>
+        </div>
         <div class="demo">
           <p>A spoken clue describes an everyday thing. If the word does not come, the first sound appears as a hint. There is no timer.</p>
           <ul class="drills"><li>Naming</li><li>Clues and first sounds</li><li>Short phrases</li></ul>
@@ -334,7 +363,7 @@
     <div class="foot-brand">
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <div>
-        <strong>Our solution</strong>
+        <strong>SpeechLoop</strong>
         <p>Home speech practice between therapy sessions. Voice levels are relative, not medical measurements. Never diagnoses.</p>
       </div>
     </div>

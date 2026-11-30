@@ -1,4 +1,4 @@
-/* Our solution landing page. Plain JS, no build step.
+/* SpeechLoop landing page. Plain JS, no build step.
    Microphone demos run only on this device; nothing is recorded or uploaded. */
 (() => {
 'use strict';
@@ -782,4 +782,80 @@ if (!PREVIEW) {
 renderDemos();
 window.Interface.set(lang);
 requestAnimationFrame(() => placePill(false));
+})();
+
+
+/* ---------- Horizontal Conditions Showcase + Smooth Magnetic Button Motion ---------- */
+(() => {
+  const rail = document.getElementById('conds');
+  const prev = document.getElementById('condPrev');
+  const next = document.getElementById('condNext');
+  const dots = [...document.querySelectorAll('#condDots .cond-dot')];
+  if (rail) {
+    const cards = [...rail.querySelectorAll('.cond')];
+    const activate = (idx) => {
+      cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+      dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    };
+    const scrollToCard = (idx) => {
+      const clamped = Math.max(0, Math.min(cards.length - 1, idx));
+      const card = cards[clamped];
+      if (!card) return;
+      rail.scrollTo({ left: card.offsetLeft - 8, behavior: document.documentElement.hasAttribute('data-calm') ? 'auto' : 'smooth' });
+      activate(clamped);
+    };
+    let activeIdx = 0;
+    dots.forEach((d, i) => d.addEventListener('click', () => { activeIdx = i; scrollToCard(i); }));
+    prev?.addEventListener('click', () => { activeIdx = Math.max(0, activeIdx - 1); scrollToCard(activeIdx); });
+    next?.addEventListener('click', () => { activeIdx = Math.min(cards.length - 1, activeIdx + 1); scrollToCard(activeIdx); });
+    let scrollTick = 0;
+    rail.addEventListener('scroll', () => {
+      if (scrollTick) return;
+      scrollTick = requestAnimationFrame(() => {
+        scrollTick = 0;
+        const center = rail.scrollLeft + rail.clientWidth / 2;
+        let best = 0, bestDist = Infinity;
+        cards.forEach((c, i) => {
+          const d = Math.abs((c.offsetLeft + c.offsetWidth / 2) - center);
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        activeIdx = best;
+        activate(best);
+      });
+    }, { passive: true });
+    cards.forEach((c, i) => c.addEventListener('mouseenter', () => { activeIdx = i; activate(i); }));
+  }
+
+  // Smooth magnetic cursor follow for every button (GPU translate3d, zero layout thrash)
+  const reduce = () => document.documentElement.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches;
+  document.querySelectorAll('.btn, .ghost, .cond-nav, .cond-dot').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      if (reduce() || e.pointerType === 'touch') return;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+      el.style.setProperty('--btx', dx.toFixed(1) + 'px');
+      el.style.setProperty('--bty', dy.toFixed(1) + 'px');
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--btx', '0px');
+      el.style.setProperty('--bty', '0px');
+    });
+  });
+})();
+
+(() => {
+  const topEl = document.getElementById('top');
+  const toggle = document.getElementById('navToggle');
+  const nav = document.getElementById('topNav');
+  if (topEl && toggle && nav) {
+    toggle.addEventListener('click', () => {
+      const open = topEl.classList.toggle('nav-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+      topEl.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
 })();

@@ -4,7 +4,7 @@ import "../src/patient.css";
 import "../public/responsive.css";
 import "../public/polish.css";
 export const metadata = {
-  title: "Our solution | Speech practice",
+  title: "SpeechLoop | Speech practice",
   description:
     "A thoughtful space for daily speech practice, guided in your language.",
 };

@@ -1,4 +1,4 @@
-# Our solution
+# SpeechLoop
 
 **Daily speech practice at home, between therapy sessions — in the language you think in.**
 
@@ -6,7 +6,7 @@ Live demo: `<URL to be added>`
 
 ## The Problem & Solution
 
-People recovering from or living with **Parkinson's**, **stuttering**, **childhood apraxia**, and **aphasia** often lose momentum between clinic visits, especially when tools are only in English. **Our solution** provides a calm, voice-first daily practice companion in **English, Hindi, Bengali, Marathi, and Telugu**, linked directly to a speech therapist's care workspace.
+People recovering from or living with **Parkinson's**, **stuttering**, **childhood apraxia**, and **aphasia** often lose momentum between clinic visits, especially when tools are only in English. **SpeechLoop** provides a calm, voice-first daily practice companion in **English, Hindi, Bengali, Marathi, and Telugu**, linked directly to a speech therapist's care workspace.
 
 - **Patient app**: One giant start button, guided warm-ups, everyday phrases, scripted conversation scenarios, personal phrases, offline queuing, and kind, non-diagnostic feedback.
 - **Therapist workspace**: 14-day loudness/clarity/pace trends, flagged-attempt audio playback, customizable phrase packs and thresholds, text/voice notes, and CSV/printable progress reports.

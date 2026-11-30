@@ -1,6 +1,6 @@
 # Privacy & Data Handling
 
-Our solution is a speech-practice aid between therapy sessions. It does not diagnose medical conditions.
+SpeechLoop is a speech-practice aid between therapy sessions. It does not diagnose medical conditions.
 
 ## What Is Stored and Where
 

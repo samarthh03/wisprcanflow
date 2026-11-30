@@ -134,29 +134,45 @@ FEEDBACK = {
 
 SCENARIOS = {
     'en-IN': [
-        _p('I would like a glass of water, please.', '', cue='What would you like to drink?'),
-        _p('Hello, may I speak to the doctor?', '', cue='Someone answers the phone. What do you say?'),
-        _p('I am feeling better today, thank you.', '', cue='The doctor asks how you are feeling today.'),
+        _p('I would like a glass of water, please.', '', cue='Family call: What would you like to drink?'),
+        _p('Hello, may I speak to the doctor?', '', cue='Doctor visit: Someone answers the phone. What do you say?'),
+        _p('I am feeling better today, thank you.', '', cue='Doctor visit: The doctor asks how you are feeling today.'),
+        _p('Please give me my blood pressure tablets.', '', cue='Pharmacy: The pharmacist asks which medicine you need.'),
+        _p('Please take me to the city hospital.', '', cue='Auto-rickshaw: The driver asks where you want to go.'),
+        _p('I want to check my account balance, please.', '', cue='Bank: The clerk asks how they can help you today.'),
     ],
+    # Draft Hindi/Bengali/Marathi/Telugu scenario additions below need native-speaker review.
     'hi-IN': [
         _p('मुझे एक ग्लास पानी चाहिए।', 'Mujhe ek glass paani chahiye.', cue='आपको पीने के लिए क्या चाहिए?'),
         _p('नमस्ते, क्या मैं डॉक्टर से बात कर सकता हूँ?', 'Namaste, kya main doctor se baat kar sakta hoon?', cue='फ़ोन उठने पर आप क्या कहेंगे?'),
         _p('आज मुझे पहले से बेहतर लग रहा है।', 'Aaj mujhe pehle se behtar lag raha hai.', cue='डॉक्टर पूछते हैं, आज आपकी तबीयत कैसी है?'),
+        _p('कृपया मुझे मेरी दवाई दे दीजिए।', 'Kripya mujhe meri dawai de dijiye.', cue='दवाई की दुकान: आपको कौन-सी दवाई चाहिए?'),
+        _p('कृपया मुझे मुख्य अस्पताल ले चलिए।', 'Kripya mujhe mukhya aspatal le chaliye.', cue='ऑटो-रिक्शा: आपको कहाँ जाना है?'),
+        _p('मुझे अपने खाते की जानकारी देखनी है।', 'Mujhe apne khaate ki jaankari dekhni hai.', cue='बैंक: आज मैं आपकी क्या मदद कर सकता हूँ?'),
     ],
     'bn-IN': [
         _p('আমার এক গ্লাস জল চাই।', 'Amar ek glass jol chai.', cue='আপনি কী পান করতে চান?'),
         _p('নমস্কার, আমি কি ডাক্তারের সাথে কথা বলতে পারি?', 'Nomoshkar, ami ki daktarer sathe kotha bolte pari?', cue='ফোন ধরলে আপনি কী বলবেন?'),
         _p('আজ আমি আগের থেকে ভালো আছি।', 'Aj ami ager theke bhalo achhi.', cue='ডাক্তার জিজ্ঞাসা করছেন, আজ কেমন আছেন?'),
+        _p('দয়া করে আমাকে আমার ওষুধটা দিন।', 'Doya kore amake amar oshudhta din.', cue='ফার্মেসি: আপনার কোন ওষুধ লাগবে?'),
+        _p('দয়া করে আমাকে বড় হাসপাতালে নিয়ে চলুন।', 'Doya kore amake boro haspatale niye cholun.', cue='অটো-রিকশা: আপনি কোথায় যাবেন?'),
+        _p('আমি আমার অ্যাকাউন্টের ব্যালেন্স জানতে চাই।', 'Ami amar account-er balance jante chai.', cue='ব্যাংক: আজ আপনাকে কীভাবে সাহায্য করতে পারি?'),
     ],
     'mr-IN': [
         _p('मला एक ग्लास पाणी हवे आहे.', 'Mala ek glass paani have aahe.', cue='तुम्हाला पिण्यासाठी काय हवे आहे?'),
         _p('नमस्कार, मी डॉक्टरांशी बोलू शकतो का?', 'Namaskar, mi doctoranshi bolu shakto ka?', cue='फोन उचलल्यावर तुम्ही काय म्हणाल?'),
         _p('आज मला बरे वाटत आहे.', 'Aj mala bare vatat aahe.', cue='डॉक्टर विचारतात, आज तुमची तब्येत कशी आहे?'),
+        _p('कृपया मला माझी गोळी द्या.', 'Kripya mala majhi goli dya.', cue='औषधाचे दुकान: तुम्हाला कोणते औषध हवे आहे?'),
+        _p('कृपया मला मोठ्या रुग्णालयात न्या.', 'Kripya mala mothya rugnalayat nya.', cue='रिक्षा: तुम्हाला कुठे जायचे आहे?'),
+        _p('मला माझ्या खात्याची शिल्लक तपासायची आहे.', 'Mala majhya khatyachi shillak tapasaychi aahe.', cue='बँक: आज मी तुम्हाला कशी मदत करू शकतो?'),
     ],
     'te-IN': [
         _p('నాకు ఒక గ్లాస్ నీళ్ళు కావాలి.', 'Naku oka glass neellu kavali.', cue='మీకు తాగడానికి ఏమి కావాలి?'),
         _p('నమస్తే, నేను డాక్టర్‌తో మాట్లాడవచ్చా?', 'Namaste, nenu doctor-tho matladavachha?', cue='ఫోన్ ఎత్తినప్పుడు మీరు ఏమి చెప్తారు?'),
         _p('ఈ రోజు నాకు కొంచెం బాగుంది.', 'Ee roju naku konchem bagundi.', cue='డాక్టర్ అడుగుతున్నారు, ఈ రోజు మీ ఆరోగ్యం ఎలా ఉంది?'),
+        _p('దయచేసి నా మందులు ఇవ్వండి.', 'Dayachesi na mandulu ivvandi.', cue='మందుల షాప్: మీకు ఏ మందు కావాలి?'),
+        _p('దయచేసి నన్ను ఆసుపత్రికి తీసుకెళ్ళండి.', 'Dayachesi nannu asupatriki teesukellandi.', cue='ఆటో: మీరు ఎక్కడికి వెళ్ళాలి?'),
+        _p('నా ఖాతా నిల్వ తెలుసుకోవాలి.', 'Na khata nilva telusukovali.', cue='బ్యాంకు: మీకు ఎలా సహాయం చేయగలను?'),
     ],
 }
 

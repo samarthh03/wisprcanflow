@@ -9,7 +9,7 @@ import locales from "./locales.json";
 import { api, queue, formFor, syncQueue } from "./api";
 import { openMic, capture, speak, Recognition } from "./audio";
 import { Reveal, VoiceOrb, PhrasePreview, Week, SessionRail, Skeleton, Status } from "./ui";
-import { post, langName, Brand } from "./shared";
+import { post, langName, Brand, initials, shortDisplayName } from "./shared";
 import Patient from "./Patient";
 const Dashboard = React.lazy(() => import("./Dashboard"));
 const Caregiver = React.lazy(() => import("./Caregiver"));
@@ -20,7 +20,9 @@ export default function App() {
     [loading, setLoading] = useState(true),
     [page, setPage] = useState(location.hash.slice(1) || "patient"),
     [error, setError] = useState(""),
-    [reduce, setReduce] = useState(localStorage.getItem("reduced-motion") === "true");
+    [reduce, setReduce] = useState(localStorage.getItem("reduced-motion") === "true"),
+    [highContrast, setHighContrast] = useState(localStorage.getItem("high-contrast") === "true"),
+    [tourStep, setTourStep] = useState(-1);
   async function load() {
     try {
       const c = await api("/api/config");
@@ -43,6 +45,10 @@ export default function App() {
       setLoading(false);
     }
   }
+  useEffect(() => {
+    document.documentElement.dataset.contrast = highContrast ? "high" : "normal";
+    localStorage.setItem("high-contrast", String(highContrast));
+  }, [highContrast]);
   useEffect(() => {
     load();
     const visibility = () => document.documentElement.toggleAttribute("data-page-hidden", document.hidden);
@@ -97,24 +103,47 @@ export default function App() {
         <p>{tr("Opening your practice space\u2026")}</p>
       </div>;
   const role = me?.role;
+  async function goTourStep(stepIdx) {
+    setTourStep(stepIdx);
+    try {
+      if (stepIdx === 0) {
+        await post("/api/demo?language=hi-IN&condition=parkinsons");
+        location.hash = "patient";
+      } else if (stepIdx === 1) {
+        await post("/api/demo/therapist");
+        location.hash = "therapist";
+      } else if (stepIdx === 2) {
+        await post("/api/demo?language=hi-IN&condition=parkinsons");
+        location.hash = "caregiver";
+      }
+      await load();
+    } catch {}
+  }
   return <MotionConfig reducedMotion={reduce ? "always" : "user"}>
       <div className={`app-shell ${role === "therapist" ? "clinician-shell" : ""}`}>
         <a className="skip-link" href="#main-content">{tr("Skip to content")}</a>
         <header className="header">
           <Brand />
           <nav className="header-actions" aria-label={tr("Account")}>
+            {config?.demo && <button type="button" className="motion-toggle" onClick={() => goTourStep(0)}>
+                <Sparkles size={17} />
+                <span>{tr("Demo tour")}</span>
+              </button>}
             <button className={"motion-toggle " + (reduce ? "selected" : "")} onClick={() => setReduce(!reduce)} aria-pressed={reduce} title={tr("Reduce animations")}>
               <Accessibility size={19} />
               <span>{reduce ? tr("Motion reduced") : tr("Reduce motion")}</span>
+            </button>
+            <button className={"motion-toggle " + (highContrast ? "selected" : "")} onClick={() => setHighContrast(!highContrast)} aria-pressed={highContrast}>
+              <span>{highContrast ? "High contrast on" : "High contrast"}</span>
             </button>
             {me ? <>
                 <span className="header-divider" />
                 <a href={role === "patient" ? "#settings" : "#therapist"} className="profile-link">
                   <span className="avatar small">
-                    {me.name.split(" ").map(x => x[0]).slice(0, 2).join("")}
+                    {initials(me.name)}
                   </span>
                   <span>
-                    {me.name.split(" ")[0]}
+                    {shortDisplayName(me.name)}
                     <small>
                       {role === "therapist" ? tr("Care workspace") : langName(me.language)}
                     </small>
@@ -163,6 +192,21 @@ export default function App() {
           <span>{tr("Home practice support. Not a diagnostic tool.")}</span>
           {role === "patient" && <a href="#settings">{tr("Profile & consent")}</a>}
         </footer>
+        {tourStep >= 0 && <div className="tour-overlay" role="dialog" aria-label={tr("Demo tour")}>
+            <div className="tour-card">
+              <div className="tour-head">
+                <span className="pill">{tr("Demo tour")} · {tourStep + 1} / 3</span>
+                <button type="button" className="icon-button" aria-label="Close" onClick={() => setTourStep(-1)}>
+                  <X size={18} />
+                </button>
+              </div>
+              <h3>{tourStep === 0 ? "1. Patient: Live Feedback & Voice Board" : tourStep === 1 ? "2. Therapist: Needs You Today & Wispr Notes" : "3. Caregiver: Weekly Summary & WhatsApp Share"}</h3>
+              <p>{tourStep === 0 ? "Try Today's 3-phrase plan with live loudness/pace meters, or open the Talk tab to tap Voice Board tiles and dictate phrases." : tourStep === 1 ? "See patients needing attention today, dictate clinical notes with Wispr, and export printable/CSV reports." : "View a plain-language weekly summary in the patient's language and share it directly on WhatsApp."}</p>
+              <div className="button-row" style={{ marginTop: 12 }}>
+                {tourStep < 2 ? <button type="button" className="primary" onClick={() => goTourStep(tourStep + 1)}>{tr("Next")}</button> : <button type="button" className="primary" onClick={() => setTourStep(-1)}>{tr("Got it")}</button>}
+              </div>
+            </div>
+          </div>}
       </div>
     </MotionConfig>;
 }

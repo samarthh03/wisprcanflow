@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { MotionConfig, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Flower2, Mic, Volume2, Check, Pause, RotateCcw, ShieldCheck, Heart, CalendarDays, Activity, Users, Headphones, LogOut, Play, Plus, WifiOff, CheckCircle2, AlertCircle, ChevronRight, Download, MessageCircle, Settings, Leaf, Sun, Sparkles, Clock, Search, SlidersHorizontal, ArrowLeft, BookOpen, LayoutDashboard, BarChart3, X, Accessibility, RefreshCw } from "lucide-react";
 import locales from "./locales.json";
-import { api, queue, formFor, syncQueue } from "./api";
+import { api, queue, formFor, syncQueue, dictateAudio } from "./api";
 import { openMic, capture, speak, Recognition } from "./audio";
 import { Reveal, VoiceOrb, PhrasePreview, Week, SessionRail, Skeleton, Status } from "./ui";
 import { post, langName } from "./shared";
@@ -18,7 +18,9 @@ export default function Notes({
     [audio, setAudio] = useState(null),
     [recording, setRecording] = useState(false),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [dictating, setDictating] = useState(false),
+    [dictateSource, setDictateSource] = useState("");
   const abort = useRef(null),
     mic = useRef(null);
   useEffect(() => () => {
@@ -42,6 +44,47 @@ export default function Notes({
     } finally {
       mic.current?.getTracks().forEach(t => t.stop());
       setRecording(false);
+    }
+  }
+  async function dictateNote() {
+    if (dictating || recording) return;
+    setError("");
+    setDictateSource("");
+    setDictating(true);
+    let browserText = "";
+    if (Recognition) {
+      try {
+        const r = new Recognition();
+        r.lang = patient.language;
+        r.interimResults = false;
+        r.onresult = ev => { browserText = ev.results[0]?.[0]?.transcript?.trim() || ""; };
+        r.start();
+        setTimeout(() => { try { r.stop(); } catch {} }, 5000);
+      } catch {}
+    }
+    try {
+      const s = await openMic();
+      try {
+        const { blob } = await capture(s, { maxSeconds: 6, autoStop: true });
+        const res = await dictateAudio(blob, patient.language, browserText);
+        if (res.transcript) {
+          setText(prev => prev ? `${prev.trim()} ${res.transcript}` : res.transcript);
+          setDictateSource(res.source);
+        } else if (res.reason === "key_not_set") {
+          setDictateSource("key_not_set");
+        }
+      } finally {
+        s.getTracks().forEach(x => x.stop());
+      }
+    } catch (e) {
+      if (browserText) {
+        setText(prev => prev ? `${prev.trim()} ${browserText}` : browserText);
+        setDictateSource("device");
+      } else if (e.name !== "AbortError") {
+        setError(e.message);
+      }
+    } finally {
+      setDictating(false);
     }
   }
   async function send(e) {
@@ -79,11 +122,15 @@ export default function Notes({
         <label>{tr("Message")}<textarea value={text} onChange={e => setText(e.target.value)} maxLength={2000} rows={4} placeholder={tr("A personal note for your patient\u2026")} />
         </label>
         <div className="button-row">
-          <button type="button" className="secondary" onClick={record} disabled={recording}>
+          <button type="button" className="secondary" onClick={dictateNote} disabled={dictating || recording}>
+            <Mic /> {dictating ? tr("Listening...") : tr("Dictate a note")}
+          </button>
+          <button type="button" className="secondary" onClick={record} disabled={recording || dictating}>
             {recording ? <Activity /> : <Mic />}
             {recording ? tr("Recording for 15 seconds\u2026") : audio ? tr("Record again") : tr("Record voice note")}
           </button>
-          <button className="primary" disabled={busy || recording || !text.trim() && !audio}>{tr("Send note")}</button>
+          <button className="primary" disabled={busy || recording || dictating || !text.trim() && !audio}>{tr("Send note")}</button>
+        {dictateSource && <p className="muted" style={{ marginTop: 6 }}>{dictateSource === "key_not_set" ? tr("Key not set") : `Transcribed via ${dictateSource}`}</p>}
         </div>
         {audio && <p>{tr("Voice note ready to send.")}</p>}
         {error && <p role="alert">{error}</p>}

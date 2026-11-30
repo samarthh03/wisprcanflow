@@ -93,3 +93,11 @@ export async function syncQueue(uid) {
   }
   return count;
 }
+
+export async function dictateAudio(blob, language, clientTranscript = "") {
+  const f = new FormData();
+  f.append("audio", blob, "dictate.wav");
+  f.append("language", language || "en-IN");
+  if (clientTranscript) f.append("client_transcript", clientTranscript);
+  return api("/api/dictate", { method: "POST", body: f });
+}

@@ -1,4 +1,4 @@
-import os, sqlite3, json, secrets, hashlib, hmac, time, io, wave, math, struct
+import os, sqlite3, json, secrets, hashlib, hmac, time, io, wave, math, struct, base64
 from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -10,6 +10,11 @@ import httpx
 from .scoring import align, classify, tokens
 from . import conditions as cond
 ROOT=Path(__file__).resolve().parent.parent
+if (ROOT/'.env').exists():
+    for _line in (ROOT/'.env').read_text(encoding='utf-8').splitlines():
+        _s=_line.strip()
+        if _s and not _s.startswith('#') and '=' in _s:
+            _k,_v=_s.split('=',1); os.environ.setdefault(_k.strip(),_v.strip())
 TEXT_KINDS=['sentence','paced','syllable','naming']  # scored against a target phrase
 PRACTICE_KINDS=['loudness',*TEXT_KINDS]
 DATA=Path(os.getenv('DATA_DIR',str(ROOT/'data'))); DATA.mkdir(parents=True,exist_ok=True)
@@ -17,7 +22,36 @@ DB=DATA/'app.sqlite3'
 LANGS=['en-IN', 'hi-IN', 'bn-IN', 'mr-IN', 'te-IN']
 DEMO=os.getenv('DEMO_MODE','true').lower()=='true'
 KEY=os.getenv('SARVAM_API_KEY','')
-app=FastAPI(title='Our solution',version='1.0.0')
+WISPR_KEY=os.getenv('WISPR_API_KEY','')
+WISPR_URL=os.getenv('WISPR_API_URL','https://platform-api.wisprflow.ai/api/v1/dash/api')
+GROQ_KEY=os.getenv('GROQ_API_KEY','')
+AUDIO_RETENTION_DAYS=max(1,int(os.getenv('AUDIO_RETENTION_DAYS','90')))
+def _audio_key():
+    raw=os.getenv('AUDIO_ENCRYPTION_KEY','')
+    if raw: return hashlib.sha256(raw.encode()).digest()
+    kf=DATA/'.audio.key'
+    if not kf.exists(): kf.write_bytes(secrets.token_bytes(32))
+    return hashlib.sha256(kf.read_bytes()).digest()
+def encrypt_audio(data:bytes)->bytes:
+    key=_audio_key(); nonce=secrets.token_bytes(16); out=bytearray(len(data))
+    for off in range(0,len(data),32):
+        blk=hashlib.sha256(key+nonce+off.to_bytes(4,'big')).digest()
+        chunk=data[off:off+32]
+        for i,b in enumerate(chunk): out[off+i]=b^blk[i]
+    tag=hmac.new(key,b'SL1'+nonce+bytes(out),hashlib.sha256).digest()
+    return b'SL1'+nonce+tag+bytes(out)
+def decrypt_audio(blob:bytes)->bytes:
+    if blob[:4]==b'RIFF' or not blob.startswith(b'SL1') or len(blob)<51: return blob
+    key=_audio_key(); nonce=blob[3:19]; tag=blob[19:51]; ct=blob[51:]
+    if not hmac.compare_digest(tag,hmac.new(key,b'SL1'+nonce+ct,hashlib.sha256).digest()):
+        raise HTTPException(500,'Audio integrity check failed')
+    out=bytearray(len(ct))
+    for off in range(0,len(ct),32):
+        blk=hashlib.sha256(key+nonce+off.to_bytes(4,'big')).digest()
+        chunk=ct[off:off+32]
+        for i,b in enumerate(chunk): out[off+i]=b^blk[i]
+    return bytes(out)
+app=FastAPI(title='SpeechLoop',version='1.0.0')
 def now(): return datetime.now(timezone.utc).isoformat()
 @contextmanager
 def db():
@@ -90,6 +124,10 @@ def cleanup_expired(c):
         c.execute('DELETE FROM users WHERE id=?',(pid,))
     cutoff_msg=(datetime.now(timezone.utc)-timedelta(days=90)).isoformat()
     c.execute('DELETE FROM messages WHERE created<?',(cutoff_msg,))
+    cutoff_audio=(datetime.now(timezone.utc)-timedelta(days=AUDIO_RETENTION_DAYS)).isoformat()
+    for r in c.execute("SELECT id,audio FROM attempts WHERE audio<>'' AND created<?",(cutoff_audio,)).fetchall():
+        (DATA/r['audio']).unlink(missing_ok=True)
+        c.execute("UPDATE attempts SET audio='' WHERE id=?",(r['id'],))
 def default_pack(lang,condition=cond.DEFAULT):
     return cond.pack(lang,condition)
 init()
@@ -145,7 +183,7 @@ def demo(request:Request,response:Response,language:str='hi-IN',condition:str=co
     label=cond.CONDITIONS[condition]['name']
     with db() as c:
         _seed_demo_patient(c,pid,f'Demo ({label})',language,condition,0,'demo-therapist')
-    cookie(response,pid,request); return {'ok':True,'id':pid}
+    cookie(response,pid,request); response.set_cookie('demo_pid',pid,httponly=True,samesite='lax',secure=_cookie_secure(request)); return {'ok':True,'id':pid}
 @app.post('/api/demo/therapist')
 def demo_therapist(request:Request,response:Response):
     if not DEMO: raise HTTPException(404)
@@ -160,7 +198,7 @@ def logout(request:Request,response:Response):
     with db() as c: c.execute('DELETE FROM auth WHERE token=?',(request.cookies.get('session',''),))
     response.delete_cookie('session'); return {'ok':True}
 @app.get('/api/config')
-def config(): return {'demo':DEMO,'scorer':'sarvam' if KEY else 'mock','languages':LANGS,'conditions':[c['id'] for c in cond.public()]}
+def config(): return {'demo':DEMO,'scorer':'sarvam' if KEY else 'mock','sarvam':bool(KEY),'wispr':bool(WISPR_KEY or GROQ_KEY),'languages':LANGS,'conditions':[c['id'] for c in cond.public()]}
 @app.get('/api/conditions')
 def conditions(): return cond.public()
 class Join(BaseModel):
@@ -292,7 +330,7 @@ async def score(request:Request,audio:UploadFile=File(...),language:str=Form(...
                 base['hint']='louder'
     base['condition']=condition
     if deferred and kind in TEXT_KINDS and status=='pending': status='review'; base['reason']='offline_unconfirmed'
-    aid=secrets.token_hex(16); path=DATA/(aid+'.wav'); path.write_bytes(raw); base['status']=status
+    aid=secrets.token_hex(16); path=DATA/(aid+'.wav'); path.write_bytes(encrypt_audio(raw)); base['status']=status
     with db() as c: c.execute('INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(aid,session_id,p['id'],now(),kind,target_phrase,base['transcript'],json.dumps(base,ensure_ascii=False),path.name,status,0,int(base['simulated']),request_id))
     return {'id':aid,**base}
 class Confirm(BaseModel):
@@ -314,9 +352,10 @@ def confirm(aid:str,b:Confirm,request:Request):
 @app.get('/api/patients')
 def patients(request:Request):
     u=user(request,'therapist')
+    demo_pid=request.cookies.get('demo_pid','')
     with db() as c:
         if u['id']=='demo-therapist':
-            return [dict(r) for r in c.execute("SELECT p.*,u.name FROM patients p JOIN users u ON p.id=u.id WHERE p.id LIKE 'demo-%'")]
+            return [dict(r) for r in c.execute("SELECT p.*,u.name FROM patients p JOIN users u ON p.id=u.id WHERE p.id IN ('demo-patient','demo-1','demo-2') OR p.id=?",(demo_pid,))]
         return [dict(r) for r in c.execute('SELECT p.*,u.name FROM patients p JOIN users u ON p.id=u.id WHERE therapist=?',(u['id'],))]
 @app.get('/api/patients/{pid}')
 def detail(pid:str,request:Request):
@@ -444,7 +483,7 @@ def recording(identifier:str,request:Request):
     if not r or not r['audio']: raise HTTPException(404,'No recording for this simulated entry')
     p=patient(request,r['patient'])
     if not p['consent']: raise HTTPException(403,'Consent withdrawn')
-    return FileResponse(DATA/r['audio'],media_type='audio/wav')
+    return Response(decrypt_audio((DATA/r['audio']).read_bytes()),media_type='audio/wav')
 @app.get('/api/patients/{pid}/report')
 def report(pid:str,request:Request,format:str='csv'):
     user(request,'therapist')
@@ -481,6 +520,113 @@ def summary(pid:str,request:Request):
         a=c.execute("SELECT AVG(json_extract(payload,'$.recognition')) FROM attempts WHERE patient=? AND created>=? AND confirmed=1 AND status='accepted' AND mock=0",(pid,since)).fetchone()[0]
     templates={'en-IN':f'This week included {sessions} practice session'+('' if sessions==1 else 's')+'. Help make time for comfortable daily practice.', 'hi-IN':f'इस सप्ताह {sessions} अभ्यास सत्र हुए। रोज़ आराम से अभ्यास करने में साथ दें।','bn-IN':f'এই সপ্তাহে {sessions}টি অনুশীলন সেশন হয়েছে। প্রতিদিন স্বচ্ছন্দে অনুশীলনে সাহায্য করুন।','te-IN':f'ఈ వారం {sessions} సాధన సెషన్లు జరిగాయి. రోజూ సౌకర్యంగా సాధన చేయడానికి సహాయపడండి.','mr-IN':f'या आठवड्यात {sessions} सराव सत्रे झाली. दररोज आरामात सराव करण्यासाठी साथ द्या.'}
     return {'text':templates.get(p['language'],templates['en-IN']),'sessions':sessions,'recognition':round(a) if a is not None else None,'language':p['language']}
+@app.post('/api/dictate')
+async def dictate(request:Request,audio:UploadFile=File(...),language:str=Form('en-IN'),client_transcript:str=Form('')):
+    user(request)
+    if language not in LANGS: language='en-IN'
+    raw=await wav_audio(audio)
+    text=''
+    source='unavailable'
+    if WISPR_KEY and not WISPR_KEY.startswith('gsk_'):
+        try:
+            async with httpx.AsyncClient(timeout=25) as client:
+                r=await client.post(WISPR_URL,headers={'Authorization':f'Bearer {WISPR_KEY}','Content-Type':'application/json'},json={'audio':base64.b64encode(raw).decode('ascii'),'language':[language.split('-')[0]]})
+                r.raise_for_status()
+                body=r.json()
+                text=(body.get('text') or body.get('transcript') or '').strip()
+                if text: source='wispr'
+        except (httpx.HTTPError,ValueError):
+            text=''
+    if not text and GROQ_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=25) as client:
+                r=await client.post('https://api.groq.com/openai/v1/audio/transcriptions',headers={'Authorization':f'Bearer {GROQ_KEY}'},files={'file':('dictate.wav',raw,'audio/wav')},data={'model':os.getenv('GROQ_WHISPER_MODEL','whisper-large-v3-turbo'),'language':language.split('-')[0]})
+                r.raise_for_status()
+                text=(r.json().get('text') or '').strip()
+                if text: source='whisper'
+        except (httpx.HTTPError,ValueError):
+            text=''
+    if not text and KEY:
+        try:
+            async with httpx.AsyncClient(timeout=25) as client:
+                r=await client.post('https://api.sarvam.ai/speech-to-text',headers={'api-subscription-key':KEY},files={'file':('dictate.wav',raw,'audio/wav')},data={'model':os.getenv('SARVAM_MODEL','saaras:v4'),'mode':'codemix','language_code':language})
+                r.raise_for_status()
+                text=(r.json().get('transcript') or '').strip()
+                if text: source='sarvam'
+        except (httpx.HTTPError,ValueError):
+            text=''
+    if not text and client_transcript.strip():
+        text=client_transcript.strip()[:600]
+        source='device'
+    if not text:
+        return {'transcript':'','source':'unavailable','reason':'key_not_set' if (not WISPR_KEY and not KEY) else 'no_speech'}
+    return {'transcript':text,'source':source}
+@app.get('/api/therapist/queue')
+def therapist_queue(request:Request):
+    u=user(request,'therapist')
+    items=[]
+    cutoff_3d=(datetime.now(timezone.utc)-timedelta(days=3)).isoformat()
+    with db() as c:
+        if u['id']=='demo-therapist':
+            demo_pid=request.cookies.get('demo_pid','')
+            pts=c.execute("SELECT p.*,u.name FROM patients p JOIN users u ON p.id=u.id WHERE p.id IN ('demo-patient','demo-1','demo-2') OR p.id=?",(demo_pid,)).fetchall()
+        else:
+            pts=c.execute('SELECT p.*,u.name FROM patients p JOIN users u ON p.id=u.id WHERE therapist=?',(u['id'],)).fetchall()
+        for pt in pts:
+            pid,pname=pt['id'],pt['name']
+            unconf=c.execute("SELECT COUNT(*) FROM attempts WHERE patient=? AND status='review' AND mock=0",(pid,)).fetchone()[0]
+            if unconf:
+                items.append({'type':'unconfirmed','patient_id':pid,'patient_name':pname,'count':unconf,'priority':1})
+            unapproved=c.execute("SELECT COUNT(*) FROM personal_phrases WHERE patient=? AND shared=1 AND approved=0",(pid,)).fetchone()[0]
+            if unapproved:
+                items.append({'type':'phrase_approval','patient_id':pid,'patient_name':pname,'count':unapproved,'priority':2})
+            recent=c.execute("SELECT created,json_extract(payload,'$.recognition') AS rec FROM attempts WHERE patient=? AND mock=0 AND kind IN ('sentence','paced','syllable','naming') AND json_extract(payload,'$.recognition') IS NOT NULL ORDER BY created DESC LIMIT 3",(pid,)).fetchall()
+            if len(recent)==3 and all(r['rec'] is not None for r in recent) and recent[0]['rec']<recent[1]['rec']<recent[2]['rec']:
+                items.append({'type':'decline','patient_id':pid,'patient_name':pname,'latest':round(recent[0]['rec']),'priority':1})
+            last_row=c.execute("SELECT MAX(created) AS last_at FROM attempts WHERE patient=? AND mock=0",(pid,)).fetchone()
+            if last_row and last_row['last_at'] and last_row['last_at']<cutoff_3d:
+                items.append({'type':'missed','patient_id':pid,'patient_name':pname,'last_at':last_row['last_at'],'priority':3})
+    items.sort(key=lambda x:(x['priority'],x['patient_name']))
+    return {'items':items}
+@app.get('/api/patients/{pid}/digest')
+def patient_digest(pid:str,request:Request):
+    p=patient(request,pid)
+    since=(datetime.now(timezone.utc)-timedelta(days=7)).isoformat()
+    with db() as c:
+        rows=c.execute("SELECT created,kind,target,status,mock,payload FROM attempts WHERE patient=? AND created>=? ORDER BY created DESC",(pid,since)).fetchall()
+    real_rows=[r for r in rows if not r['mock']]
+    source_rows=real_rows if real_rows else rows
+    days={r['created'][:10] for r in source_rows}
+    sessions=len(source_rows)
+    recs=[json.loads(r['payload']).get('recognition') for r in source_rows if json.loads(r['payload']).get('recognition') is not None]
+    deltas=[json.loads(r['payload']).get('delta') for r in source_rows if json.loads(r['payload']).get('delta') is not None]
+    unclear={}
+    for r in source_rows:
+        pl=json.loads(r['payload'])
+        if pl.get('color') in ('amber','red','review') and r['target']:
+            unclear[r['target']]=unclear.get(r['target'],0)+1
+    top_unclear=sorted(unclear.items(),key=lambda kv:-kv[1])[:3]
+    avg_rec=round(sum(recs)/len(recs)) if recs else None
+    avg_delta=round(sum(deltas)/len(deltas),1) if deltas else None
+    is_sim=bool(rows and not real_rows)
+    parts=[f"{p['name']} practised on {len(days)} day(s) this week ({sessions} attempts){' [Simulated demo data]' if is_sim else ''}."]
+    if avg_rec is not None: parts.append(f"Average word match: {avg_rec}% (practice measure, not a diagnosis).")
+    if avg_delta is not None: parts.append(f"Average loudness vs baseline: {'+' if avg_delta>=0 else ''}{avg_delta} dB.")
+    if top_unclear: parts.append("Focus phrases next week: "+", ".join(k for k,_ in top_unclear)+".")
+    return {'patient_id':pid,'patient_name':p['name'],'days':len(days),'attempts':sessions,'simulated':is_sim,'avg_recognition':avg_rec,'avg_delta':avg_delta,'top_unclear':[k for k,_ in top_unclear],'digest_text':' '.join(parts)}
+@app.post('/api/patients/{pid}/approve-phrases')
+def approve_all_phrases(pid:str,request:Request):
+    user(request,'therapist')
+    p=patient(request,pid)
+    with db() as c:
+        pending=c.execute('SELECT * FROM personal_phrases WHERE patient=? AND shared=1 AND approved=0',(pid,)).fetchall()
+        pk=json.loads(p['pack'])
+        for row in pending:
+            c.execute('UPDATE personal_phrases SET approved=1 WHERE id=?',(row['id'],))
+            if not any(x.get('text')==row['text'] for x in pk) and len(pk)<30:
+                pk.append({'text':row['text'],'roman':row['roman'] or ''})
+        c.execute('UPDATE patients SET pack=? WHERE id=?',(json.dumps(pk,ensure_ascii=False),pid))
+    return {'approved':len(pending)}
 class Consent(BaseModel):
     consent:bool; caregiver:bool=False
 @app.patch('/api/consent')
