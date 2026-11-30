@@ -6,6 +6,7 @@ RUN npm ci --prefix frontend --no-audit --no-fund
 COPY frontend/ frontend/
 COPY scripts/ scripts/
 COPY backend/conditions.py backend/conditions.py
+COPY backend/scoring.py backend/scoring.py
 RUN touch backend/__init__.py && npm run build --prefix frontend
 FROM python:3.12-slim
 WORKDIR /app
