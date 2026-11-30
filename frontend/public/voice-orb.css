@@ -1,0 +1,22 @@
+.voice-dial{--power:0;--swell:1;--arc:0deg;position:relative;width:min(100%,340px);aspect-ratio:1;isolation:isolate;flex:none;display:grid;place-items:center;margin:auto}.voice-dial:before,.voice-dial:after,.dial-ticks,.dial-signal{content:"";position:absolute;border-radius:50%;pointer-events:none}.voice-dial:before{inset:1%;border:1px solid #6d9ab348}.voice-dial:after{inset:8%;border:1px dotted #547da45c}.dial-ticks{inset:12%;background:repeating-conic-gradient(from -90deg,#456893a8 0deg .8deg,transparent .8deg 5deg);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}.dial-signal{inset:12%;background:conic-gradient(from -90deg,#bd524f var(--arc),transparent 0);mask:radial-gradient(closest-side,transparent 90%,#000 91%);opacity:.98}.voice-dial img{position:relative;width:65%;height:65%;object-fit:contain;transform:scale(var(--swell));filter:drop-shadow(0 10px 13px #0c3c6929);transition:transform .12s linear}.dial-pin{position:absolute;top:48.9%;left:11.4%;height:2.2%;width:2.2%;border-radius:50%;background:#cf6158;box-shadow:0 0 0 4px #ffffffa6}.voice-dial.is-live img{animation:liquid-turn 5s ease-in-out infinite alternate}@keyframes liquid-turn{from{rotate:-4deg}to{rotate:4deg}}.exercise-prompt .voice-dial{width:clamp(145px,22vh,240px)}.practice-home>.voice-dial{width:clamp(150px,19vw,280px)}@media(max-width:640px){.practice-home>.voice-dial{width:125px;max-width:36vw}.practice-home{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.voice-dial img{animation:none!important;transform:none!important;transition:none!important}}[data-calm] .voice-dial img,[data-motion="reduced"] .voice-dial img{animation:none!important;transform:none!important;transition:none!important}
+@property --ha{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --hov{syntax:"<number>";inherits:true;initial-value:0}
+.voice-dial{--rx:0deg;--ry:0deg;--gx:50%;--gy:40%;--hov:0;--ha:0deg;outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:--hov .5s cubic-bezier(.22,1,.36,1),--ha .35s cubic-bezier(.22,1,.36,1);touch-action:manipulation}
+.voice-dial img{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--swell));transition:transform .5s cubic-bezier(.22,1,.36,1),filter .5s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 10px 13px #0c3c6929) drop-shadow(0 0 calc(var(--hov)*22px) #4f9be855)}
+.voice-dial.is-live img{transition:transform .12s linear}
+.voice-dial:not(.is-live) img{animation:orb-breathe 6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes orb-breathe{50%{translate:0 -3px}}
+.dial-hover,.dial-sheen,.dial-ripple{position:absolute;border-radius:50%;pointer-events:none}
+.dial-hover{inset:12%;background:conic-gradient(from calc(var(--ha) - 26deg),#2f7fd0 0 52deg,transparent 52deg);mask:radial-gradient(closest-side,transparent 87%,#000 88%);opacity:var(--hov)}
+.dial-sheen{inset:17.5%;z-index:2;background:radial-gradient(circle at var(--gx) var(--gy),#ffffff73,transparent 46%);opacity:calc(var(--hov)*.85);mix-blend-mode:soft-light}
+.dial-ripple{inset:17.5%;border:2px solid #4f9be8;opacity:0}
+.voice-dial.is-pulse .dial-ripple{animation:dial-ripple .9s cubic-bezier(.22,1,.36,1)}
+@keyframes dial-ripple{0%{opacity:.75;transform:scale(.9)}100%{opacity:0;transform:scale(1.55)}}
+.voice-dial:focus-visible{outline:3px solid #0c62bf;outline-offset:6px;border-radius:50%}
+.orb-hint{font-size:14px;line-height:20px;color:#385470;text-align:center;margin:0}
+@media(hover:none),(max-width:760px){.orb-hint{display:none}}
+@media(prefers-reduced-motion:reduce){.voice-dial:not(.is-live) img{animation:none!important}.dial-hover,.dial-sheen,.dial-ripple{display:none}.voice-dial img{transform:scale(var(--swell))!important}}
+[data-calm] .voice-dial:not(.is-live) img,[data-motion="reduced"] .voice-dial:not(.is-live) img{animation:none!important}
+[data-calm] .dial-hover,[data-calm] .dial-sheen,[data-calm] .dial-ripple,[data-motion="reduced"] .dial-hover,[data-motion="reduced"] .dial-sheen,[data-motion="reduced"] .dial-ripple{display:none}
+[data-calm] .voice-dial img,[data-motion="reduced"] .voice-dial img{transform:scale(var(--swell))!important}

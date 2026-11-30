@@ -1,0 +1,34 @@
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Bengali";src:url("fonts/NotoSansBengali-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans Bengali";src:url("fonts/NotoSansBengali-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Telugu";src:url("fonts/NotoSansTelugu-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans Telugu";src:url("fonts/NotoSansTelugu-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+/* Shared visual polish. Preserve the existing blue/teal palette. */
+@font-face{font-family:Host Grotesk;src:url("fonts/HostGrotesk.ttf") format("truetype");font-weight:300 800;font-style:normal;font-display:swap}
+:root{--ui-font:"Host Grotesk","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Telugu",system-ui,-apple-system,"Segoe UI",sans-serif}
+html body,body .app-shell,body .patient-layout,body button,body input,body textarea,body select,body .btn,body .word,body .chip span,body .foot-brand strong{font-family:var(--ui-font)!important}
+body :is(h1,h2,h3,h4,.brand),body .app-shell :is(h1,h2,h3,h4,.brand){font-family:var(--ui-font)!important;font-weight:600!important;letter-spacing:-.025em!important}
+html:not([lang^="en"]) :is(h1,h2,h3,h4){letter-spacing:0!important;line-height:1.4!important}
+html:not([lang^="en"]) .hero h1{font-size:clamp(36px,4.3vw,62px)}
+body p{line-height:1.6}
+.hero{isolation:isolate}
+.hero:after,.app-shell:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 78% 28%,#79abc52c 0,transparent 47%),radial-gradient(ellipse at 25% 70%,#a6ccd338 0,transparent 45%);transform-origin:center;animation:ambient-tide 20s ease-in-out infinite alternate}
+.app-shell{position:relative;isolation:isolate}.app-shell:before{position:fixed}
+@keyframes ambient-tide{from{transform:translate3d(-1%,0,0) scale(1);opacity:.55}to{transform:translate3d(1%,2%,0) scale(1.04);opacity:1}}
+.voice-dial img{animation:none!important;transition:transform .16s ease-out!important;backface-visibility:hidden}
+.voice-dial:not(.is-live) img{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))}
+.voice-dial.is-live img{transform:scale(var(--swell))}
+.statement{font-size:clamp(25px,3.3vw,44px);line-height:1.45;color:var(--ink)}
+.statement [data-hl]{color:var(--accent)}
+.motion-toggle[aria-pressed="true"],#calm[aria-pressed="true"]{background:#d6e8ee;color:#244f65;border-color:#6c9aae}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *:before,html[data-motion="reduced"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-calm] .hero:after,html[data-motion="reduced"] .app-shell:before{animation:none!important;opacity:.65;transform:none}
+html[data-calm] .orb,html[data-motion="reduced"] .voice-dial img{transform:none!important}
+html[data-motion="reduced"] .dial-ripple,html[data-calm] .wave{display:none!important}
+html[data-motion="reduced"] .rv,html[data-calm] .rv{opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.hero:after,.app-shell:before{transform:none!important;opacity:.65}.hero .orb,.voice-dial img{transform:none!important}}
+@media(max-width:760px){.hero:after{animation-duration:26s}.hero .facts{flex-wrap:wrap}.top .bar{flex-wrap:wrap}.top .brand{flex-shrink:0}.hero h1{max-width:100%;overflow-wrap:anywhere}}
+
+html[data-page-hidden] *,html[data-page-hidden] *:before,html[data-page-hidden] *:after{animation-play-state:paused!important}
+.patient-layout .start-button{transform:none!important}

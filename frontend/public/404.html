@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Our solution</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/studio.css">
+<style>
+.nf{min-height:100svh;display:grid;place-items:center;text-align:center;padding:32px}
+.nf .box{display:grid;gap:18px;justify-items:center;max-width:560px}
+.nf .code{font-size:clamp(80px,16vw,160px);font-weight:600;letter-spacing:-.06em;line-height:1;color:var(--ink);display:flex;gap:.04em}
+.nf .code span{display:inline-block;animation:hop 2.4s var(--ease-io) infinite}
+.nf .code span:nth-child(2){animation-delay:.18s;color:var(--accent)}.nf .code span:nth-child(3){animation-delay:.36s}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-10px)}}
+.nf .bars{display:flex;gap:6px;align-items:center;height:48px}
+.nf .bars i{width:6px;border-radius:4px;background:var(--accent);opacity:.5;animation:lvl 1.2s var(--ease-io) infinite alternate}
+.nf .bars i:nth-child(odd){animation-delay:.3s}
+@keyframes lvl{from{height:8px}to{height:44px}}
+</style>
+</head>
+<body>
+<main class="nf">
+  <div class="box">
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="code" aria-hidden="true"><span>4</span><span>0</span><span>4</span></p>
+    <h1 style="font-size:clamp(28px,4vw,40px)">We could not find that page.</h1>
+    <p class="sub" style="margin:0">The link may be old or typed slightly differently. Your practice and recordings are safe.</p>
+    <p class="sub" lang="hi" style="margin:0">यह पेज नहीं मिला। कृपया मुख्य पेज पर जाएँ।</p>
+    <div class="row" style="justify-content:center"><a class="btn solid" href="/">Go to the home page</a><a class="btn line" href="/studio.html#faq">Read the questions</a></div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+/* Final responsive layer shared by the landing page and React application. */
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas{max-width:100%}audio{max-width:100%;width:100%}
+input,select,textarea{max-width:100%;font-size:max(1rem,16px)}
+:where(.patient-main,.patient-side,.dashboard-main,.practice-intro,.ws-main,.card,.panel){min-width:0}
+:where(.button-row,.my-phrases-actions,.practice-controls,.hero-actions){flex-wrap:wrap}
+:where(.my-phrases-list li,.patient-note,.ws-item){overflow-wrap:anywhere}
+.app-shell .patient-layout .start-button{min-height:72px!important;font-size:28px!important;transform:none!important}
+.app-shell .patient-layout .phrase-dots button{width:44px;height:44px;min-height:44px}
+@media(max-width:1100px){
+ .app-shell .patient-layout{grid-template-columns:minmax(0,1fr)!important}
+ .app-shell .patient-layout .patient-side{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important}
+ .hero-grid{gap:28px}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:90px}
+ .header,.bar{padding-inline:16px;gap:10px;flex-wrap:wrap}
+ .header-actions,.bar-actions{gap:6px;min-width:0}
+ .brand-tag,.header-divider{display:none!important}
+ .header .brand,.bar .brand{font-size:18px}
+ .app-shell .patient-layout{width:100%;padding:16px 12px 28px!important}
+ .app-shell .patient-layout .patient-heading{flex-wrap:wrap;gap:12px}
+ .app-shell .patient-layout .practice-home{display:flex!important;flex-direction:column!important;padding:20px 16px!important}
+ .app-shell .patient-layout .practice-home>.voice-dial{order:1!important;width:150px!important;margin:12px auto!important}
+ .app-shell .patient-layout .practice-intro{width:100%;order:0}
+ .app-shell .patient-layout .patient-secondary-grid{grid-template-columns:minmax(0,1fr)!important}
+ .app-shell .patient-layout .start-button{width:100%!important;min-width:0!important}
+ .app-shell .patient-layout .practice-top{flex-wrap:wrap;gap:10px}
+ .app-shell .patient-layout .week-days{gap:3px!important}
+ .app-shell .patient-layout .week-day>div{width:min(100%,38px)!important;height:38px!important;font-size:16px}
+ .app-shell .patient-layout .week-day{min-width:0;font-size:12px}
+ .app-shell .patient-layout .exercise-prompt h2,.app-shell .patient-layout .voice-message{font-size:28px!important;line-height:1.5!important}
+ .app-shell .patient-layout .practice-controls{display:flex!important;gap:10px}
+ .app-shell .patient-layout .practice-controls button{flex:1 1 130px;min-height:60px;font-size:22px}
+ .my-phrases-form,.my-phrases-list li{display:flex!important;flex-direction:column;gap:12px}
+ .my-phrases-actions{display:flex;gap:8px}.my-phrases-actions button{min-height:48px}
+ .dashboard{display:flex!important;flex-direction:column!important}
+ .dashboard-sidebar{position:static!important;width:100%!important;max-height:none!important;border-right:0;border-bottom:1px solid var(--border,#ddd)}
+ .sidebar-bottom{display:none}.dashboard-main{padding:20px 12px!important;width:100%}
+ .patient-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.patient-list button{flex:0 0 170px}
+ .dashboard-tabs{overflow-x:auto;display:flex;max-width:100%}.dashboard-tabs button{flex-shrink:0;min-height:48px}
+ .patient-profile-banner,.page-title,.banner-actions{flex-wrap:wrap;gap:14px}
+ .stats-grid,.charts-grid,.form-grid{grid-template-columns:minmax(0,1fr)!important}
+ .table-wrap{overflow-x:auto;max-width:100%}
+ .profile,.caregiver{width:auto!important;margin:16px 12px!important;padding:22px 16px!important}
+ .ws-win{inset:0!important;border-radius:0!important;grid-template-columns:minmax(0,1fr)!important;overflow:auto!important;overscroll-behavior:contain}
+ .ws-side{max-height:230px;overflow:auto}.ws-main{overflow:visible!important}.ws-head{flex-wrap:wrap;gap:10px}.ws-tabs{overflow-x:auto;max-width:100%}.ws-tabs button{min-height:48px;flex-shrink:0}
+ .ws-two,.ws-kpis,.ws-overview-extra{grid-template-columns:minmax(0,1fr)!important}
+ .ws-item{grid-template-columns:44px minmax(0,1fr)!important}.ws-item>:last-child{grid-column:2}
+ .ws-x{position:sticky;top:8px;z-index:5}.ws-card{min-width:0}
+ .hero-grid,.join,.contact{grid-template-columns:minmax(0,1fr)!important}.hero h1{font-size:clamp(36px,10vw,60px)!important}
+ .stage{width:min(100%,340px)!important}.hero-actions .btn{width:100%;min-height:56px}
+ .conds,.two{grid-template-columns:minmax(0,1fr)!important}.close{grid-template-columns:minmax(0,1fr)!important}
+ dialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:24px 16px}
+ .bar-actions .ghost{display:inline-flex!important;min-height:44px;font-size:13px}
+ .opts{grid-template-columns:minmax(0,1fr)!important}.row{flex-wrap:wrap}
+}
+@media(max-width:380px){.header .profile-link{padding:4px}.header .motion-toggle{font-size:12px}.bar .brand{font-size:16px}.bar-actions .btn{padding:10px}.wrap{width:calc(100% - 24px)}}
+@media(pointer:coarse){button,.btn,.chip span,.opt{touch-action:manipulation}button,.btn{min-height:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{scroll-behavior:auto!important}}

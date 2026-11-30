@@ -1,0 +1,278 @@
+/* Patient practice screen, redesigned to match the landing page.
+   Loaded after style.css; every rule is scoped to .patient-layout or .p-* so the
+   therapist dashboard is untouched. Older adults with tremor: one huge action, text
+   28px or more where it must be read, 64px+ targets, calm motion that rests when asked. */
+:root{--p-ink:#0e1b2c;--p-muted:#42556e;--p-line:#d7e5fa;--p-accent:#1d5fd0;--p-sky0:#1248ad;--p-sky1:#1d6de8;--p-sky2:#3b94ff;--p-sky3:#5eb3ff;--p-glow:#8ce6ff;--p-ease:cubic-bezier(.22,1,.36,1)}
+body:has(.patient-layout),.app-shell:has(.patient-layout){background:linear-gradient(180deg,#e6f0ff 0%,#f0f6ff 380px,#f5f9ff 100%)!important}
+.app-shell:has(.patient-layout) .header{background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--p-line);height:72px;position:sticky;top:0}
+.app-shell:has(.patient-layout) .header .brand-symbol{background:var(--p-accent);transform:none;border-radius:12px}
+.app-shell:has(.patient-layout) footer{background:transparent;border-top:1px solid var(--p-line)}
+
+.patient-layout{max-width:1240px;margin:0 auto;padding:20px clamp(16px,4vw,36px) 44px;display:grid!important;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.patient-layout .patient-heading{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
+.patient-layout .patient-heading .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:15px!important;color:var(--p-accent)!important;font-weight:500;margin-bottom:4px}
+.patient-layout .patient-heading h1{font-size:clamp(28px,3.2vw,38px)!important;line-height:1.12;color:var(--p-ink)!important;letter-spacing:-.03em!important}
+.patient-layout .patient-heading p{font-size:18px!important;color:var(--p-muted);margin-top:4px}
+.patient-layout .language-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:#fff!important;border:1px solid var(--p-line);color:var(--p-ink)!important;font-size:17px;font-weight:500}
+.patient-layout .language-pill>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--p-accent);color:#fff;font-size:14px}
+.patient-layout .patient-main{display:grid;gap:16px;min-width:0}
+.patient-layout .patient-side{display:grid;gap:16px;min-width:0;position:sticky;top:90px}
+.patient-layout .patient-secondary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.patient-layout .demo-banner{display:inline-flex;align-items:center;gap:8px;justify-self:start;padding:7px 14px;border-radius:999px;background:#fff7e0;color:#7a5200;border:1px solid #f3dfa6;font-size:15px!important;line-height:1.3!important}
+
+/* Practice card: luminous blue hero of the patient screen */
+.patient-layout .practice-card{position:relative;overflow:hidden;isolation:isolate;border:0!important;border-radius:28px!important;background:linear-gradient(155deg,#1248ad 0%,#1d6de8 46%,#469eff 100%)!important;background-color:#1d6de8!important;color:#fff;box-shadow:0 24px 60px #1248ad38,0 0 0 1px #ffffff26!important;padding:0}
+.patient-layout .practice-card:before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(45% 45% at 85% 20%,#78e3ff55,transparent 70%),radial-gradient(50% 50% at 10% 90%,#70b8ff44,transparent 70%),radial-gradient(520px circle at var(--pcx,75%) var(--pcy,35%),#b8f2ff30,transparent 60%);animation:p-aurora 18s var(--p-ease) infinite alternate}
+.patient-layout .practice-card:after{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#ffffff29 1px,transparent 1.3px);background-size:22px 22px;mask-image:radial-gradient(ellipse 65% 75% at 80% 40%,#000,transparent 78%)}
+@keyframes p-aurora{to{transform:translate(4%,3%) scale(1.1)}}
+.patient-layout .practice-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 26px 4px!important;background:transparent!important;border-radius:0!important}
+.patient-layout .practice-top .eyebrow,.patient-layout .practice-top .eyebrow svg{color:#e2f3ff!important;font-size:16px!important;display:inline-flex;align-items:center;gap:8px}
+.patient-layout .practice-top .condition-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#ffffff24;border:1px solid #ffffff40;color:#fff;font-size:14px;font-weight:500}
+.patient-layout .practice-top-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.patient-layout .duration{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:#ffffff1f!important;border:1px solid #ffffff38;color:#fff!important;font-size:15px}
+.patient-layout .practice-home{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:center;padding:10px 26px 24px}
+.patient-layout .practice-intro{display:grid;gap:10px;justify-items:start;min-width:0}
+.patient-layout .soft-label{display:inline-flex;padding:5px 12px;border-radius:999px;background:#ffffff22;color:#e6f4ff;font-size:14px;font-weight:500}
+.patient-layout .practice-intro h2{font-size:clamp(28px,3vw,36px)!important;line-height:1.15!important;color:#fff!important;letter-spacing:-.03em!important}
+.patient-layout .practice-intro h2 span{background:linear-gradient(95deg,#fff,#c4f2ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.patient-layout .practice-intro .roman,.patient-layout .practice-home .roman{color:#e2f0ff!important;font-size:16px!important;margin:0}
+
+/* The one giant action. A soft halo breathes around it; it leans toward the cursor anywhere on the page. */
+.patient-layout .start-button{position:relative;min-height:72px!important;min-width:min(100%,260px)!important;padding:0 32px;border-radius:999px!important;background:#fff!important;color:#0f44a8!important;font-size:26px!important;font-weight:600;box-shadow:0 16px 36px #07286e4d,0 0 0 calc(var(--bnear,0)*8px) #8ce6ff44;overflow:visible;transform:translate(var(--bmx,var(--mx,0px)),var(--bmy,var(--my,0px))) scale(calc(1 + var(--bnear,0)*.03));transition:transform .45s var(--p-ease),box-shadow .3s!important;animation:p-halo 2.8s var(--p-ease) infinite}
+.patient-layout .start-button svg{width:28px;height:28px;color:var(--p-accent)}
+.patient-layout .start-button .button-shine{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(140px circle at var(--bgx,var(--gx,50%)) var(--bgy,var(--gy,50%)),#5fd0ff66,transparent 70%);opacity:var(--bnear,0);transition:opacity .3s;pointer-events:none}
+.patient-layout .start-button:hover .button-shine{opacity:1}
+.patient-layout .start-button:active:not(:disabled){transform:translate(var(--bmx,var(--mx,0px)),var(--bmy,var(--my,0px))) scale(.97)!important}
+.patient-layout .start-button:disabled{animation:none;opacity:.55}
+@keyframes p-halo{0%{box-shadow:0 18px 40px #00112e66,0 0 0 0 #8fe6ff66}70%{box-shadow:0 18px 40px #00112e66,0 0 0 22px #8fe6ff00}100%{box-shadow:0 18px 40px #00112e66,0 0 0 0 #8fe6ff00}}
+.patient-layout .completion-summary{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:#4ade8026;color:#c8f7d8;font-size:20px}
+.patient-layout .completion-summary strong{font-size:26px;color:#fff}
+
+/* Orb on blue: halo, pointer arc and level ring */
+.patient-layout .voice-dial{width:clamp(190px,22vw,280px)!important;filter:drop-shadow(0 24px 44px #0b2d7555)}
+.patient-layout .voice-dial:before{border-color:#ffffff2e!important}
+.patient-layout .voice-dial:after{border-color:#ffffff38!important}
+.patient-layout .voice-dial .dial-ticks{background:repeating-conic-gradient(from -90deg,#ffffff59 0deg .8deg,transparent .8deg 5deg)!important}
+.patient-layout .voice-dial .dial-signal{background:conic-gradient(from -90deg,#5fd0ff var(--arc),transparent 0)!important}
+.patient-layout .voice-dial .dial-hover{background:conic-gradient(from calc(var(--ha) - 24deg),#8fe6ff 0 48deg,transparent 48deg)!important}
+.patient-layout .voice-dial .dial-pin{background:#5fd0ff!important;box-shadow:0 0 0 4px #5fd0ff40!important}
+.patient-layout .voice-dial .dial-ripple{border-color:#8fe6ff!important}
+.patient-layout .voice-dial img{filter:drop-shadow(0 12px 22px #00112e66) drop-shadow(0 0 calc(var(--hov)*30px + var(--lv,0)*40px) #5fd0ff88)!important}
+.patient-layout .voice-dial.p-halo{background:radial-gradient(circle,#5fd0ff40 0%,transparent 60%);border-radius:50%}
+
+/* Phrase preview card inside the blue card */
+.patient-layout .phrase-preview{width:100%;margin-top:4px;padding:16px 18px;border-radius:20px;background:#ffffff1a!important;border:1px solid #ffffff36!important;backdrop-filter:blur(12px);color:#fff;transition:border-color .3s,background-color .3s,transform .35s var(--p-ease)}
+@media(hover:hover){.patient-layout .phrase-preview:hover{border-color:#ffffff66!important;background:#ffffff24!important;transform:translateY(-2px)}}
+.patient-layout .phrase-preview-head{display:flex;align-items:center;gap:8px;color:#dff2ff;font-size:15px;margin-bottom:4px}
+.patient-layout .phrase-preview-text{font-size:24px!important;line-height:1.3;font-weight:600;color:#fff!important}
+.patient-layout .phrase-preview .roman{color:#e2f0ff!important;font-size:15px!important;margin:2px 0 10px!important}
+.patient-layout .phrase-preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+.patient-layout .chip-button{min-height:46px;padding:8px 18px;border-radius:999px;background:#fff!important;color:#0f44a8!important;font-size:17px;font-weight:600;transition:transform .35s var(--p-ease),background-color .2s!important}
+.patient-layout .chip-button.ghost{background:#ffffff1f!important;color:#fff!important;border:1px solid #ffffff4d}
+.patient-layout .chip-button svg{width:19px;height:19px}
+.patient-layout .phrase-dots{display:flex;gap:8px;margin-top:10px}
+.patient-layout .phrase-dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;background:#ffffff4d!important;transition:transform .3s var(--p-ease),background-color .2s,width .35s var(--p-ease)!important}
+.patient-layout .phrase-dots button:before{display:none!important}
+.patient-layout .phrase-dots button[aria-current=true]{width:28px;border-radius:999px;background:#fff!important}
+@media(hover:hover){.patient-layout .chip-button:hover{transform:translateY(-2px)}.patient-layout .phrase-dots button:hover{background:#ffffff99!important}}
+
+/* Practice footnote at the bottom of the blue card */
+.patient-layout .practice-footnote{display:flex;align-items:center;gap:10px;margin:0;padding:12px 26px 16px;border-top:1px solid #ffffff24!important;background:#0a2a6b2e!important;color:#e6f2ff}
+.patient-layout .practice-footnote p{font-size:15px!important;line-height:1.4!important;color:#e6f2ff;margin:0}
+.patient-layout .practice-footnote svg{color:#8fe6ff;flex:none}
+.patient-layout .practice-card .notice{margin:0 28px 16px;background:#ffffff14;border-color:#ffffff33;color:#fff}
+.patient-layout .practice-card .notice a{color:#8fe6ff;text-decoration:underline}
+
+/* In session: still on blue, big prompt, live meter, coloured feedback on white cards */
+.patient-layout .exercise-area{display:grid;gap:18px;padding:14px 28px 24px}
+.patient-layout .exercise-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:20px;color:#cfe6ff}
+.patient-layout .phase-pill{padding:6px 14px;border-radius:999px;background:#ffffff1f;color:#fff;font-size:17px}
+.patient-layout .phase-pill.recording{background:#ff6b6b;color:#fff;animation:p-blink 1.2s steps(2) infinite}
+@keyframes p-blink{50%{opacity:.6}}
+.patient-layout .session-progress{height:8px;border-radius:999px;background:#ffffff1f;overflow:hidden}
+.patient-layout .session-progress>div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#5fd0ff,#fff)}
+.patient-layout .exercise-prompt{display:grid;justify-items:center;gap:10px;text-align:center}
+.patient-layout .exercise-prompt .voice-dial{width:clamp(170px,22vh,250px)!important}
+.patient-layout .exercise-prompt h2{font-size:clamp(34px,4vw,52px)!important;line-height:1.25!important;color:#fff!important;max-width:22ch}
+.patient-layout .exercise-prompt .roman{font-size:22px!important;color:#bcd3f2!important}
+.patient-layout .level-wrap{padding:16px;border-radius:20px;background:#ffffff12;border:1px solid #ffffff1f}
+.patient-layout .level-meta{display:flex;justify-content:space-between;font-size:18px;color:#cfe6ff;margin-bottom:10px}
+.patient-layout .level-meta span{display:inline-flex;align-items:center;gap:6px}
+.patient-layout .meter{position:relative;height:26px;border-radius:999px;background:#ffffff1a!important;overflow:visible}
+.patient-layout .meter>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2a7bff,#5fd0ff,#fff)!important;box-shadow:0 0 20px #5fd0ff88}
+.patient-layout .meter>i{position:absolute;top:-6px;bottom:-6px;width:4px;border-radius:2px;background:#ffb547!important;box-shadow:0 0 0 3px #ffb54740}
+.patient-layout .meter-labels{display:flex;justify-content:space-between;font-size:17px;color:#a9c4ec;margin-top:8px}
+.patient-layout .voice-message{padding:18px 22px;border-radius:22px;background:#fff!important;color:var(--p-ink)!important;font-size:clamp(26px,2.6vw,32px)!important;line-height:1.35!important;font-weight:600;text-align:center;box-shadow:0 14px 30px #00112e40}
+.patient-layout .voice-message.green{background:#e2f6ea!important;color:#15603a!important}
+.patient-layout .voice-message.amber{background:#fff1cf!important;color:#6f4500!important}
+.patient-layout .voice-message.red{background:#fde6e3!important;color:#97302a!important}
+.patient-layout .thinking-dots{display:inline-flex;gap:8px}
+.patient-layout .thinking-dots i{width:12px;height:12px;border-radius:50%;background:var(--p-accent);animation:p-dot 1s var(--p-ease) infinite alternate}
+.patient-layout .thinking-dots i:nth-child(2){animation-delay:.15s}.patient-layout .thinking-dots i:nth-child(3){animation-delay:.3s}
+@keyframes p-dot{to{transform:translateY(-8px);opacity:.4}}
+.patient-layout .confirm-box{padding:20px;border-radius:22px;background:#fff;color:var(--p-ink);display:grid;gap:10px;text-align:center}
+.patient-layout .confirm-box .eyebrow{color:var(--p-accent)!important;font-size:18px!important;justify-content:center}
+.patient-layout .confirm-box p{font-size:30px!important;font-weight:600;line-height:1.3}
+.patient-layout .confirm-box h3{font-size:26px!important}
+.patient-layout .button-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.patient-layout .matched-words{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.patient-layout .matched-words span{padding:8px 14px;border-radius:12px;font-size:26px;font-weight:600}
+.patient-layout .matched-words .matched{background:#e2f6ea!important;color:#15603a!important}
+.patient-layout .matched-words .missed{background:#fde6e3!important;color:#97302a!important;text-decoration:underline wavy;text-underline-offset:6px}
+.patient-layout .practice-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.patient-layout .practice-controls button,.patient-layout .confirm-box button{min-height:68px!important;padding:0 26px;border-radius:999px!important;font-size:24px!important;font-weight:600}
+.patient-layout .practice-controls .listen-button,.patient-layout .confirm-box .primary{background:#fff!important;color:#0a2a6b!important}
+.patient-layout .practice-controls .secondary{background:#ffffff1a!important;color:#fff!important;border:1px solid #ffffff4d!important}
+.patient-layout .confirm-box .secondary{background:#eef2f8!important;color:var(--p-ink)!important}
+.patient-layout .practice-controls .stop-button{background:#ff6b6b26!important;color:#ffd6d2!important;border:1px solid #ff6b6b80!important}
+.patient-layout .permission-card{margin:0 28px 16px;padding:16px;border-radius:18px;background:#ffffff14;font-size:22px}
+
+/* White cards below and beside: one shared card style that lifts toward the cursor */
+.patient-layout .p-card,.patient-layout .voice-command-card,.patient-layout .week,.patient-layout .journey-card,.patient-layout .therapist-card,.patient-layout .family-card{position:relative;border-radius:22px!important;background:#fff!important;border:1px solid var(--p-line)!important;box-shadow:0 1px 2px #0e1b2c0d,0 10px 26px #1d5fd00d!important;padding:18px!important;overflow:hidden;transition:transform .5s var(--p-ease),box-shadow .4s var(--p-ease),border-color .3s!important}
+.patient-layout .p-card:after,.patient-layout .voice-command-card:after,.patient-layout .week:after,.patient-layout .journey-card:after,.patient-layout .therapist-card:after,.patient-layout .family-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--cx,50%) var(--cy,-30%),#1d5fd012,transparent 45%);opacity:0;transition:opacity .4s}
+@media(hover:hover){
+  .patient-layout .voice-command-card:hover,.patient-layout .week:hover,.patient-layout .journey-card:hover,.patient-layout .therapist-card:hover,.patient-layout .family-card:hover{transform:translateY(-3px);border-color:#cbd5e1!important;box-shadow:0 2px 4px #0e1b2c0f,0 22px 44px #0e1b2c14!important}
+  .patient-layout .voice-command-card:hover:after,.patient-layout .week:hover:after,.patient-layout .journey-card:hover:after,.patient-layout .therapist-card:hover:after,.patient-layout .family-card:hover:after{opacity:1}
+}
+.patient-layout .card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.patient-layout .card-title h3,.patient-layout .therapist-card h3,.patient-layout .week h3{font-size:19px!important;color:var(--p-ink)!important}
+.patient-layout .card-title svg{color:var(--p-accent)}
+.patient-layout .feature-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eaf1fd!important;color:var(--p-accent)!important}
+
+/* Voice commands: three big bubbles that light up in turn */
+.patient-layout .voice-command-card{display:grid!important;grid-template-columns:auto 1fr;gap:12px;align-items:center;align-content:start}
+.patient-layout .command-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#1d5fd0,#5fd0ff)!important;color:#fff!important}
+.patient-layout .voice-command-card p{font-size:17px!important;line-height:1.4!important;color:var(--p-ink);margin:0}
+.patient-layout .command-bubbles{grid-column:1/-1;display:flex!important;flex-wrap:wrap;gap:8px;margin-top:4px}
+.patient-layout .command-bubbles span{padding:8px 16px;border-radius:999px;background:#eef5ff;color:var(--p-ink);font-size:17px;font-weight:600;animation:p-say 4.5s var(--p-ease) infinite}
+.patient-layout .command-bubbles span:nth-child(2){animation-delay:1.5s}.patient-layout .command-bubbles span:nth-child(3){animation-delay:3s}
+@keyframes p-say{0%,8%,40%,100%{background:#eef2f8;color:var(--p-ink);transform:none}15%,30%{background:#1d5fd0;color:#fff;transform:translateY(-3px)}}
+
+/* This week: days fill in with a short stagger; today pulses gently */
+.patient-layout .week-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.patient-layout .week-day{display:grid;justify-items:center;gap:6px;font-size:18px;color:var(--p-muted)}
+.patient-layout .week-day>div{display:grid;place-items:center;width:clamp(42px,5vw,56px);height:clamp(42px,5vw,56px);border-radius:50%;background:#f1f4f8;color:var(--p-muted);font-size:19px;font-weight:600;transition:transform .4s var(--p-ease)}
+.patient-layout .week-day.done>div{background:linear-gradient(135deg,#1d5fd0,#5fd0ff)!important;color:#fff!important;animation:p-pop .6s var(--p-ease) both}
+.patient-layout .week-day:nth-child(2)>div{animation-delay:.06s}.patient-layout .week-day:nth-child(3)>div{animation-delay:.12s}.patient-layout .week-day:nth-child(4)>div{animation-delay:.18s}.patient-layout .week-day:nth-child(5)>div{animation-delay:.24s}.patient-layout .week-day:nth-child(6)>div{animation-delay:.3s}.patient-layout .week-day:nth-child(7)>div{animation-delay:.36s}
+.patient-layout .week-day.today>div{box-shadow:0 0 0 4px #fff,0 0 0 7px #1d5fd055}
+.patient-layout .week-day.today:not(.done)>div{background:#fff!important;color:var(--p-accent)!important;border:2px dashed #1d5fd0}
+.patient-layout .week-day small{font-size:16px;color:var(--p-accent);min-height:1.4em}
+@media(hover:hover){.patient-layout .week-day:hover>div{transform:translateY(-3px) scale(1.06)}}
+@keyframes p-pop{from{transform:scale(.4);opacity:0}}
+.patient-layout .week>p{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:20px;color:var(--p-muted)}
+.patient-layout .mini-badge{padding:4px 10px;border-radius:999px;background:#fff7e0;color:#7a5200;font-size:15px}
+
+/* Side: your path, therapist note, family */
+.patient-layout .session-rail{display:grid;gap:4px;position:relative}
+.patient-layout .rail-step{position:relative;display:grid!important;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:10px;border-radius:18px;transition:background-color .3s}
+.patient-layout .rail-step:not(:last-child):after{content:"";position:absolute;left:35px;top:62px;bottom:-12px;width:2px;background:#e5eaf1}
+.patient-layout .rail-step.complete:not(:last-child):after{background:linear-gradient(#1d5fd0,#5fd0ff)}
+.patient-layout .rail-step>span{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#f1f4f8;color:var(--p-muted);transition:background-color .3s,color .3s,transform .4s var(--p-ease)}
+.patient-layout .rail-step.current{background:#eaf1fd}
+.patient-layout .rail-step.current>span{background:var(--p-accent);color:#fff;transform:scale(1.05);box-shadow:0 8px 18px #1d5fd040}
+.patient-layout .rail-step.complete>span{background:#e2f6ea;color:#15603a}
+.patient-layout .rail-step small{font-size:14px!important;color:var(--p-muted)}
+.patient-layout .rail-step strong{display:block;font-size:17px!important;line-height:1.3!important;color:var(--p-ink)}
+.patient-layout .step-track{height:6px;border-radius:999px;background:#d7e3f7;margin-top:6px;overflow:hidden}
+.patient-layout .step-track i{display:block;height:100%;border-radius:inherit;background:var(--p-accent)}
+@media(hover:hover){.patient-layout .rail-step:hover>span{transform:translateY(-2px)}}
+.patient-layout .therapist-card .quote-mark{font-size:52px;line-height:.6;color:#5fd0ff;font-family:Georgia,serif;margin-top:6px}
+.patient-layout .therapist-card .encouragement{font-size:18px!important;line-height:1.45!important;color:var(--p-ink);margin-top:4px}
+.patient-layout .therapist-signature{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--p-line)}
+.patient-layout .therapist-signature .avatar{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#5fd0ff,#1d5fd0)!important;color:#fff!important;font-weight:600}
+.patient-layout .therapist-signature strong{font-size:19px}
+.patient-layout .patient-note button{width:100%;justify-content:flex-start;margin-top:10px;min-height:56px;padding:10px 14px;border-radius:16px;background:#eaf1fd!important;color:var(--p-ink)!important;font-size:20px;text-align:left}
+.patient-layout .patient-note button svg{color:var(--p-accent)}
+.patient-layout .family-card{display:flex!important;align-items:center;gap:14px;text-decoration:none;color:var(--p-ink)}
+.patient-layout .family-card strong{font-size:24px!important;line-height:1.3!important}
+.patient-layout .family-card:after{content:"→";position:static;opacity:1;background:none;margin-left:auto;font-size:26px;color:var(--p-accent);transition:transform .4s var(--p-ease)}
+@media(hover:hover){.patient-layout .family-card:hover:after{transform:translateX(4px)}}
+.patient-layout .privacy-note{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.5;color:var(--p-muted);padding:0 6px}
+.patient-layout .privacy-note svg{color:var(--p-accent);flex:none;margin-top:3px}
+.patient-layout .session-notices{display:grid;gap:10px}
+.patient-layout .session-notices:empty{display:none}
+
+/* Responsive */
+@media(max-width:1080px){
+  .patient-layout{grid-template-columns:1fr}
+  .patient-layout .patient-side{position:static;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+}
+@media(max-width:720px){
+  .patient-layout{padding:16px 14px 36px;gap:14px}
+  .patient-layout .patient-heading{flex-direction:column;align-items:flex-start}
+  .patient-layout .patient-secondary-grid{grid-template-columns:1fr}
+  .patient-layout .practice-home{grid-template-columns:1fr;padding:8px 18px 20px}
+  .patient-layout .practice-home>.voice-dial{order:-1;justify-self:center;width:min(70vw,240px)!important;max-width:none!important}
+  .patient-layout .start-button{width:100%}
+  .patient-layout .practice-top,.patient-layout .exercise-area{padding-inline:18px!important}
+  .patient-layout .practice-footnote{padding-inline:18px}
+  .patient-layout .week-days{gap:4px}
+  .patient-layout .practice-controls button{flex:1 1 100%}
+}
+
+/* Calm motion and reduced motion: everything rests */
+@media(prefers-reduced-motion:reduce){
+  .patient-layout *,.patient-layout *:before,.patient-layout *:after{animation:none!important;transition:none!important}
+  .patient-layout .start-button,.patient-layout .p-card,.patient-layout .voice-command-card,.patient-layout .week{transform:none!important}
+}
+html[data-motion="reduced"] .patient-layout .start-button{transform:none!important}
+html[data-motion="reduced"] .patient-layout .practice-card:before{animation:none!important}
+
+/* Readable practice canvas. Keep exercise type large; compress surrounding chrome. */
+
+:root{--p-ink:#203b4b;--p-muted:#466171;--p-line:#cfdee5;--p-accent:#365f78}
+body,.app-shell,button,input,textarea,select,.patient-layout{font-family:var(--ui-font)!important;font-variant-numeric:tabular-nums}.app-shell :is(h1,h2,h3,h4,.brand){font-family:var(--ui-font)!important;letter-spacing:-.02em!important;font-weight:600!important}
+.app-shell [lang]:not([lang^="en"]) :is(h1,h2,h3,h4,p,span,button),.app-shell [lang]:not([lang^="en"]){letter-spacing:0!important}
+.app-shell .patient-layout .phrase-preview-text{line-height:1.45!important}
+body:has(.patient-layout),.app-shell:has(.patient-layout){background:#f4f8fa!important}.app-shell:has(.patient-layout) .header{height:60px;background:white;backdrop-filter:none}
+.app-shell .patient-layout{gap:12px;max-width:1220px;padding:16px clamp(12px,2vw,24px) 24px}.patient-layout .patient-side,.patient-layout .patient-main,.patient-layout .patient-secondary-grid{gap:12px}.patient-layout .patient-secondary-grid{align-items:start}.patient-layout .patient-side{top:72px}.patient-layout .patient-heading h1{font-size:clamp(25px,2.3vw,32px)!important}.patient-layout .patient-heading p{font-size:17px!important}
+.app-shell .patient-layout :is(.practice-card,.p-card,.week,.journey-card,.therapist-card,.voice-command-card,.family-card){background:white!important;border:1px solid #cbdbe2!important;border-radius:14px!important;box-shadow:none!important;min-height:0;align-self:start}
+.app-shell .patient-layout :is(.practice-card,.p-card,.journey-card,.week,.therapist-card,.voice-command-card,.family-card):before,.app-shell .patient-layout .practice-card:after{display:none}
+.app-shell .patient-layout .practice-card{color:#203b4b!important}.patient-layout .practice-top{padding:12px 16px!important;background:#eaf2f5!important}.app-shell .patient-layout .practice-top :is(.eyebrow,.eyebrow svg,.condition-pill,.duration){color:#345469!important;background:none!important;border-color:#c3d7df}.app-shell .patient-layout .practice-home{min-height:0;height:auto;padding:16px;gap:14px;align-items:center;background:white}.patient-layout .practice-intro{gap:7px;padding:0;min-height:0}.app-shell .patient-layout .soft-label{color:#496272;background:transparent;padding:0}.app-shell .patient-layout .practice-intro h2,.app-shell .patient-layout .practice-intro h2 span,.app-shell .patient-layout .exercise-prompt h2{color:#1e4054!important;background:none!important;font-size:clamp(28px,2.1vw,34px)!important;line-height:1.3!important}.app-shell .patient-layout .practice-card .roman{color:#466271!important;font-size:17px!important}.app-shell .patient-layout .start-button{position:relative!important;overflow:hidden!important;margin:6px 0!important;min-height:60px!important;min-width:196px!important;padding:0 28px!important;color:white!important;background:#305d76!important;font-size:24px!important;box-shadow:0 6px 18px #1a3d5226!important;animation:none!important;border-radius:14px!important;transform:translate(var(--bmx,var(--mx,0px)),var(--bmy,var(--my,0px)))!important;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,background-color .2s!important}
+.app-shell .patient-layout .start-button:hover{background:#244a62!important;box-shadow:0 10px 24px #1a3d5238!important;transform:translate(var(--bmx,var(--mx,0px)),calc(var(--bmy,var(--my,0px)) - 2px))!important}
+.app-shell .patient-layout .start-button:active:not(:disabled){transform:translate(var(--bmx,var(--mx,0px)),var(--bmy,var(--my,0px))) scale(.97)!important}
+.app-shell .patient-layout .start-button .button-shine{border-radius:inherit;background:radial-gradient(110px circle at var(--bgx,var(--gx,50%)) var(--bgy,var(--gy,50%)),rgba(255,255,255,.22),transparent 65%)!important}
+.app-shell .patient-layout .start-button svg{color:white}
+.app-shell .patient-layout .phrase-preview,.app-shell .patient-layout .phrase-preview:hover{background:#f3f7f9!important;border:1px solid #d6e1e6!important;border-radius:10px;padding:12px;transform:none!important}.app-shell .patient-layout .phrase-preview-head{color:#496371}.app-shell .patient-layout .phrase-preview-text{font-size:28px!important;color:#203d4d!important}.app-shell .patient-layout .chip-button,.app-shell .patient-layout .chip-button.ghost{background:#e4eef3!important;color:#244d65!important;border:1px solid #b7cdd8}.app-shell .patient-layout .phrase-dots button{background:#9db7c6!important}.app-shell .patient-layout .phrase-dots button[aria-current=true]{background:#315f78!important}
+.app-shell .patient-layout .practice-footnote{padding:10px 16px;background:#eef4f6!important;border-color:#d4e0e5!important}.app-shell .patient-layout .practice-footnote :is(svg,p){color:#415e70!important}.app-shell .patient-layout .voice-dial{width:min(100%,200px)!important;filter:none}.app-shell .patient-layout .voice-dial img{filter:drop-shadow(0 6px 9px #1a3b4f23)!important}.app-shell .patient-layout .voice-dial.p-halo{background:none}.app-shell .patient-layout .voice-dial:before,.app-shell .patient-layout .voice-dial:after{border-color:#acc4d0!important}.app-shell .patient-layout .dial-ticks{background:repeating-conic-gradient(from -90deg,#7194ab 0deg .8deg,transparent .8deg 5deg)!important}
+.app-shell .patient-layout .exercise-area{padding:12px 16px;gap:10px}.app-shell .patient-layout :is(.exercise-progress,.level-meta,.meter-labels,.completion-summary,.completion-summary strong,.practice-card .notice){color:#355769}.app-shell .patient-layout .phase-pill{background:#e1edf1;color:#264c60}.app-shell .patient-layout .phase-pill.recording{background:#e6f3ed;color:#1d5b40;animation:none}.app-shell .patient-layout .level-wrap{background:#edf3f6;padding:12px;border-radius:10px}.app-shell .patient-layout .meter,.app-shell .patient-layout .session-progress{background:#c5d8e1!important}.app-shell .patient-layout .meter>span,.app-shell .patient-layout .session-progress>div{background:#497c95!important;box-shadow:none}.app-shell .patient-layout .voice-message{box-shadow:none;padding:12px;border-radius:10px}.app-shell .patient-layout :is(.journey-card,.therapist-card,.voice-command-card,.week){padding:15px}.app-shell .patient-layout :is(.encouragement,.rail-step strong,.voice-command-card p){font-size:19px!important;line-height:1.45!important;color:#294859}.app-shell .patient-layout .rail-step{padding-block:6px;min-height:0}.app-shell .patient-layout .quote-mark{display:none}.app-shell .patient-layout .week-day>div{width:32px;height:32px;background:#e4edf2;color:#294f63}.app-shell .patient-layout .week-day.today>div{background:#406e85;color:white}.app-shell .patient-layout .family-card strong{font-size:20px!important}.app-shell .patient-layout .feature-icon,.app-shell .patient-layout .command-icon{background:#e8f1f4;color:#365d75;box-shadow:none}
+@media(max-width:720px){.app-shell .patient-layout{grid-template-columns:minmax(0,1fr)!important}.app-shell .patient-layout .patient-side{position:static}.app-shell .patient-layout .practice-home{grid-template-columns:1fr!important}.app-shell .patient-layout .practice-home>.voice-dial{width:100px!important;justify-self:center}.app-shell .patient-layout .patient-secondary-grid{grid-template-columns:1fr}}
+
+.app-shell .patient-layout .practice-home {
+  background:radial-gradient(ellipse at 92% 22%,#cde3ee,transparent 42%),linear-gradient(110deg,#fff 45%,#e8f2f7);
+}
+.app-shell .patient-layout .demo-condition-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:#f4f9fb;border-bottom:1px solid #d5e3ea}
+.app-shell .patient-layout .demo-condition-label{font-size:13px;font-weight:600;color:#486475;text-transform:uppercase;letter-spacing:.04em}
+.app-shell .patient-layout .demo-condition-pills{display:flex;flex-wrap:wrap;gap:6px}
+.app-shell .patient-layout .demo-cond-pill{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid #bfd3de;background:#fff;color:#274d63;font-size:14px;font-weight:600;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .2s,border-color .2s,box-shadow .2s}
+.app-shell .patient-layout .demo-cond-pill:hover:not(:disabled){transform:translateY(-1px);border-color:#5a8aa4;background:#ebf4f8}
+.app-shell .patient-layout .demo-cond-pill:active:not(:disabled){transform:scale(.97)}
+.app-shell .patient-layout .demo-cond-pill.on{background:#315f78;border-color:#315f78;color:#fff;box-shadow:0 3px 10px #1e425729}
+.app-shell .patient-layout .demo-condition-focus{margin-left:auto;font-size:14px;color:#486475}
+@media(max-width:720px){.app-shell .patient-layout .demo-condition-focus{margin-left:0}}
+.app-shell .patient-layout .practice-cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.app-shell .patient-layout .session-dots{display:flex;gap:8px;align-items:center}
+.app-shell .patient-layout .session-dots span{width:12px;height:12px;border-radius:50%;background:#c5d8e2;transition:transform .25s,background-color .25s}
+.app-shell .patient-layout .session-dots span.now{width:28px;border-radius:999px;background:#305d76}
+.app-shell .patient-layout .session-dots span.done{background:#4f859f}
+.app-shell .patient-layout .upload-pill{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:#eaf3f7;color:#274c60;font-size:14px;font-weight:500;justify-self:center}
+.app-shell .patient-layout .my-phrases-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.app-shell .patient-layout .my-phrases-form input[type="text"],.app-shell .patient-layout .my-phrases-form input:not([type]){flex:1 1 220px;min-height:48px;padding:8px 14px;border-radius:10px;border:1px solid #b8cdd8;background:#fff;font-size:16px}
+.app-shell .patient-layout .share-toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#35596d;min-height:48px}
+.app-shell .patient-layout .my-phrases-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.app-shell .patient-layout .my-phrases-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#f4f8fa;border:1px solid #d5e2e8}
+.app-shell .patient-layout .my-phrases-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.app-shell .patient-layout.apraxia-child .exercise-prompt h2{font-size:clamp(34px,4vw,48px)!important}
+.app-shell .patient-layout.apraxia-child .apraxia-stars{display:block;font-size:28px;letter-spacing:4px!important;margin-bottom:4px;color:#d98a18}
+.app-shell .patient-layout button,.app-shell .patient-layout .chip-button{min-height:48px}
+.app-shell .patient-layout .phrase-preview {border-inline-start:3px solid #6894ae!important}
+.app-shell .patient-layout .phase-pill.recording {animation:none;background:#d3e9e9;color:#164950}
+.phase-pill.recording::before {content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;margin-inline-end:.45em;background:#247078}
+@keyframes practice-change {from{opacity:.55;translate:0 4px}to{opacity:1;translate:0}}
+@keyframes listening-dot {50%{box-shadow:0 0 0 4px #24707828}}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=reduced]) .phrase-preview-text,html:not([data-motion=reduced]) .completion-summary {animation:practice-change .22s ease-out}
+  html:not([data-motion=reduced]) .phase-pill.recording::before {animation:listening-dot 1.8s ease-in-out infinite}
+  html:not([data-motion=reduced]) .practice-controls button:active,html:not([data-motion=reduced]) .phrase-preview-actions button:active {scale:.98}
+  html:not([data-motion=reduced]) .phrase-preview-actions button {transition:scale .12s,background-color .16s}
+}

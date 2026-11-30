@@ -1,0 +1,24 @@
+{
+  "name": "our-solution-next",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build --webpack",
+    "start": "node ../scripts/dev.mjs",
+    "format": "prettier --write app src",
+    "prebuild": "node ../scripts/build-assets.mjs i18n",
+    "postbuild": "node ../scripts/build-assets.mjs landing"
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "motion": "14.14.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "prettier": "3.5.3"
+  }
+}

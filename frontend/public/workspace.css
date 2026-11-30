@@ -1,0 +1,151 @@
+/* Therapist workspace window. It grows out of the preview card on the landing page.
+   Motion: Emil for the dashboard (fast tabs, instant data), Jakub for the open/close (spring-like ease). */
+.ws{position:fixed;inset:0;z-index:80;display:none;color:#eaf2ff;font-family:"Poppins",system-ui,sans-serif}
+.ws.open{display:block}
+.ws-back{position:absolute;inset:0;background:#020a1d99;backdrop-filter:blur(8px);opacity:0;transition:opacity .45s var(--ease)}
+.ws.show .ws-back{opacity:1}
+.ws-win{position:absolute;inset:clamp(8px,2.4vw,32px);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:270px 1fr;background:radial-gradient(70% 60% at 100% 0%,#1b4fb866,transparent 60%),radial-gradient(50% 50% at 0% 100%,#0fb5c844,transparent 60%),#061533;border:1px solid #ffffff1f;box-shadow:0 60px 120px #00000080;transform-origin:var(--ox,50%) var(--oy,50%);transform:scale(.55) translateY(20px);opacity:0;transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s cubic-bezier(.22,1,.36,1)}
+.ws.show .ws-win{transform:none;opacity:1}
+.ws-side{display:flex;flex-direction:column;gap:14px;padding:22px 16px;border-right:1px solid #ffffff14;background:#ffffff05;overflow:auto}
+.ws-brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;padding:4px 6px 10px}
+.ws-brand .mark{background:#fff}.ws-brand .mark i{background:#1d5fd0}
+.ws-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7f9cc7;padding:0 8px}
+.ws-pts{display:grid;gap:6px}
+.ws-pt{position:relative;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;padding:10px;border-radius:14px;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit;transition:background-color .25s}
+.ws-pt:hover{background:#ffffff0d}
+.ws-pt[aria-current=true]{background:#ffffff17;box-shadow:inset 0 0 0 1px #8fe6ff55}
+.ws-pt em{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-style:normal;font-weight:600;font-size:14px;color:#05183d;background:linear-gradient(135deg,var(--c1,#5fd0ff),var(--c2,#2a7bff))}
+.ws-pt strong{display:block;font-size:15px;font-weight:600}
+.ws-pt small{display:block;font-size:12px;color:#94afd6}
+.ws-pt .flag{position:absolute;right:10px;top:10px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ffb547;color:#3b2300;font-size:12px;font-weight:700;display:grid;place-items:center}
+.ws-side .btn{margin-top:auto}
+.ws-side .btn.solid{background:#fff;color:#061533}
+.ws-main{display:flex;flex-direction:column;min-width:0;overflow:auto;position:relative}
+.ws-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 22px;background:#061533e6;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff14}
+.ws-who{margin-right:auto;min-width:0}
+.ws-who h2{font-size:22px;color:#fff}
+.ws-who p{font-size:14px;color:#94afd6;margin:0}
+.ws-tabs{position:relative;display:flex;gap:4px;padding:4px;border-radius:999px;background:#ffffff0f;border:1px solid #ffffff1a}
+.ws-tabs button{position:relative;z-index:1;min-height:40px;padding:8px 16px;border:0;border-radius:999px;background:none;color:#b8cdee;font:500 14px "Poppins",sans-serif;cursor:pointer;transition:color .3s;white-space:nowrap}
+.ws-tabs button[aria-selected=true]{color:#061533}
+.ws-tabs .slide{position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:#fff;transform:translateX(var(--tx,0));width:var(--tw,0);transition:transform .45s var(--ease),width .45s var(--ease)}
+.ws-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #ffffff26;background:#ffffff0d;color:#fff;font-size:18px;cursor:pointer;transition:background-color .2s,transform .3s var(--ease)}
+.ws-x:hover{background:#ffffff1f;transform:rotate(90deg)}
+.ws-body{padding:22px;display:grid;gap:16px}
+.ws-panel{display:none;gap:16px}
+.ws-panel.on{display:grid;animation:wsIn .5s var(--ease)}
+@keyframes wsIn{from{opacity:0;transform:translateY(14px)}}
+.ws-card{position:relative;overflow:hidden;border-radius:20px;background:#ffffff0a;border:1px solid #ffffff17;padding:18px;min-width:0;transition:transform .4s var(--ease),box-shadow .3s,border-color .3s}
+.ws-card:after,.ws-kpi:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(340px circle at var(--wgx,50%) var(--wgy,30%),#5fd0ff1c,transparent 55%);opacity:0;transition:opacity .35s}
+@media(hover:hover){.ws-card:hover{transform:translateY(-2px);border-color:#ffffff2e;box-shadow:0 12px 30px #00000040}.ws-card:hover:after,.ws-kpi:hover:after{opacity:1}}
+.ws-card h3{font-size:17px;color:#fff;margin-bottom:4px}
+.ws-card .muted{font-size:14px;color:#94afd6;margin:0}
+.ws-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ws-kpi{position:relative;overflow:hidden;border-radius:18px;padding:16px;background:linear-gradient(160deg,#ffffff12,#ffffff05);border:1px solid #ffffff17;transition:transform .35s var(--ease),border-color .3s}
+@media(hover:hover){.ws-kpi:hover{transform:translateY(-2px);border-color:#8fe6ff44}}
+.ws-kpi small{display:block;font-size:13px;color:#94afd6}
+.ws-kpi strong{display:block;font-size:30px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.ws-kpi span{font-size:13px;color:#4ade80}
+.ws-kpi span.warn{color:#ffb547}
+.ws-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ws-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#ffffff0d}
+.ws-seg button{min-height:36px;padding:6px 12px;border:0;border-radius:9px;background:none;color:#b8cdee;font:500 13px "Poppins",sans-serif;cursor:pointer;transition:background-color .2s,color .2s}
+.ws-seg button[aria-pressed=true]{background:#ffffff26;color:#fff}
+.ws-chart{position:relative}
+.ws-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ws-chart text{fill:#7f9cc7;font:400 11px "Poppins",sans-serif}
+.ws-chart .ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.2s var(--ease) forwards}
+.ws-chart .area{opacity:0;animation:fadeIn .8s .4s var(--ease) forwards}
+@keyframes fadeIn{to{opacity:1}}
+.ws-chart .pt{cursor:pointer;transition:r .2s}
+.ws-chart .pt:hover,.ws-chart .pt:focus-visible{r:7;outline:none}
+.ws-tip{position:absolute;pointer-events:none;padding:8px 12px;border-radius:10px;background:#fff;color:#061533;font-size:13px;font-weight:500;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .2s}
+.ws-tip.on{opacity:1}
+.ws-cross{position:absolute;top:0;bottom:24px;width:1px;background:#8fe6ff66;opacity:0;pointer-events:none}
+.ws-cross.on{opacity:1}
+.ws-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}
+.ws-list{display:grid;gap:8px;margin-top:12px}
+.ws-item{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;transition:opacity .4s,transform .4s var(--ease)}
+.ws-item.done{opacity:.45}
+.ws-item p{font-size:15px;color:#fff;margin:0}
+.ws-item small{display:block;font-size:12px;color:#94afd6}
+.ws-play{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#061533;display:grid;place-items:center;cursor:pointer;transition:transform .3s var(--ease)}
+.ws-play:hover{transform:scale(1.08)}
+.ws-play svg{width:16px;height:16px}
+.ws-bars{display:flex;align-items:center;gap:2px;height:22px;margin-top:4px}
+.ws-bars i{width:3px;border-radius:2px;background:#8fe6ff66;height:var(--h)}
+.ws-item.playing .ws-bars i{animation:eq .9s var(--ease-io) infinite alternate;animation-delay:calc(var(--k)*-.07s);background:#8fe6ff}
+@keyframes eq{to{height:4px}}
+.ws-mini{min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid #ffffff33;background:none;color:#fff;font:500 13px "Poppins",sans-serif;cursor:pointer;transition:background-color .2s,border-color .2s;white-space:nowrap}
+.ws-mini:hover{background:#ffffff14;border-color:#fff}
+.ws-mini.ok{background:#4ade8026;border-color:#4ade80;color:#c8f7d8}
+.ws-target{display:grid;gap:10px;margin-top:12px}
+.ws-target input[type=range]{width:100%;accent-color:#5fd0ff}
+.ws-target .val{font-size:34px;font-weight:600;color:#fff}
+.ws-phr{display:grid;gap:8px;margin-top:12px}
+.ws-phr label{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center}
+.ws-phr b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#ffffff14;font-size:13px}
+.ws-phr input,.ws-note textarea,.ws-card select{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff0a;color:#fff;font:400 16px "Poppins",sans-serif}
+.ws-card select option{color:#061533}
+.ws-phr input:focus,.ws-note textarea:focus,.ws-card select:focus{outline:none;border-color:#8fe6ff;box-shadow:0 0 0 4px #8fe6ff26}
+.ws-note textarea{min-height:110px;resize:vertical;margin-top:12px}
+.ws-sent{display:grid;gap:8px;margin-top:12px}
+.ws-sent p{padding:12px 14px;border-radius:14px 14px 14px 4px;background:#ffffff12;font-size:15px;margin:0;animation:wsIn .45s var(--ease)}
+.ws-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ws-toast{position:fixed;left:50%;bottom:44px;z-index:90;transform:translate(-50%,20px);padding:12px 18px;border-radius:999px;background:#fff;color:#061533;font-weight:600;font-size:15px;box-shadow:0 16px 30px #00000059;opacity:0;pointer-events:none;transition:opacity .3s,transform .45s var(--ease)}
+.ws-toast.on{opacity:1;transform:translate(-50%,0)}
+.ws-foot{font-size:13px;color:#7f9cc7;margin:0}
+.ws-cond{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#8fe6ff1f;color:#bdf1ff;font-size:12px;font-weight:600}
+.ws .btn.solid{background:#fff;color:#061533;box-shadow:none}
+.ws .btn.line{background:transparent;color:#fff;border-color:#ffffff4d}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(max-width:900px){
+  .ws-win{grid-template-columns:1fr;grid-template-rows:auto 1fr;inset:0;border-radius:0}
+  .ws-side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #ffffff14;padding:10px}
+  .ws-brand,.ws-label,.ws-side .btn{display:none}
+  .ws-pts{grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr)}
+  .ws-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ws-two{grid-template-columns:1fr}
+  .ws-top{flex-wrap:wrap}
+  .ws-tabs{order:3;width:100%;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){.ws-win,.ws-back{transition:none}.ws-chart .ln,.ws-chart .area{animation:none;stroke-dashoffset:0;opacity:1}}
+[data-calm] .ws-chart .ln{stroke-dashoffset:0}[data-calm] .ws-chart .area{opacity:1}
+
+/* Compact consultation workspace */
+.ws,.ws button,.ws input,.ws textarea,.ws select,.ws-chart text{font-family:"Poppins";font-variant-numeric:tabular-nums}.ws{color:#213847}.ws-win{inset:clamp(6px,2.7vh,28px) max(10px,calc((100vw - 1280px)/2));background:#f7f9fa;border:1px solid #b7c7cf;border-radius:15px;box-shadow:0 12px 48px #142c3b38;transform:translateY(5px);transition:opacity .16s,transform .18s}.ws-back{background:#182d405e;backdrop-filter:blur(3px)}.ws-side{background:#edf3f5;border-color:#cfdbdf;padding:18px 12px;gap:10px}.ws-brand{padding:0 6px 10px;font-family:"Poppins"}.ws-label{color:#4b6472;text-transform:none;letter-spacing:0;font-size:14px}.ws-pt{border-radius:8px}.ws-pt[aria-current=true],.ws-pt:hover{background:#dbe8ef;box-shadow:none}.ws-pt em{background:#cadde6;color:#29495b}.ws-pt .flag{background:#f2dfb7;color:#614016}.ws-pt small,.ws-who p,.ws-card .muted,.ws-item small,.ws-foot,.ws-kpi small{color:#4b6371}.ws-top{background:#fff;border-bottom:1px solid #d3dfe5;padding:12px 18px;backdrop-filter:none}.ws-who h2,.ws-card h3,.ws-kpi strong,.ws-item p,.ws-target .val{color:#213d4e}.ws-cond{background:#e4eef2;color:#385c70}.ws-tabs,.ws-seg{background:#e9eff2;border:0}.ws-tabs button,.ws-seg button{color:#426174}.ws-tabs button[aria-selected=true],.ws-seg button[aria-pressed=true]{background:#fff;color:#223f51;box-shadow:inset 0 0 0 1px #c2d2db}.ws-tabs .slide{display:none}.ws-x{background:#f1f5f7;color:#274859;border-color:#c5d4dc}.ws-x:hover{transform:none;background:#e0ecf1}.ws-body{padding:16px;gap:12px}.ws-panel{gap:12px}.ws-card{background:white;border:1px solid #d3dee4;border-radius:10px;padding:15px;box-shadow:none}.ws-card:hover,.ws-kpi:hover{transform:none;box-shadow:none}.ws-kpis{gap:0;background:#fff;border:1px solid #d3dee4;border-radius:10px;overflow:hidden}.ws-kpi{padding:12px 15px;border:0;border-right:1px solid #dae3e7;background:none;border-radius:0}.ws-kpi:last-child{border-right:0}.ws-kpi strong{font-size:25px}.ws-kpi span{color:#316354}.ws-kpi span.warn{color:#775320}.ws-chart svg{height:clamp(160px,24vh,235px)}.ws-chart text{fill:#496271}.ws-chart .ln,.ws-chart .area,.ws-panel.on{animation:none;stroke-dashoffset:0;opacity:1}.ws-card .ws-mini,.ws-mini,.ws-play{background:#e9f1f4;border:1px solid #b9cdd5;color:#234658}.ws .btn.solid{background:#315e77;color:#fff}.ws .btn.line,.ws .ws-mini.ok{border-color:#a3bdc9;color:#305263;background:#ebf3f5}.ws-item,.ws-sent p{background:#f4f7f9;border-color:#d7e2e7}.ws-phr input,.ws-note textarea,.ws-card select{color:#233e50;background:#fff;border-color:#afc4ce}.ws-target input{accent-color:#487892}.ws .ws-pt b{color:#244254}.ws-chart .ws-tip{background:#203f51;color:#fff}
+@media(max-width:900px){.ws-win{inset:0;border-radius:0}.ws-side{padding:8px}.ws-tabs button{flex:1}.ws-body{padding:10px}.ws-top{gap:6px;padding:10px}.ws-kpi{border-bottom:1px solid #dae3e7}.ws-kpi strong{font-size:23px}}
+@media(min-width:901px){.ws-win{inset-block:max(16px,calc((100dvh - 650px)/2))}}
+
+/* A moving tab and chart trace identify the new selection. */
+.ws .ws-side {background:linear-gradient(155deg,#dcebf2,#eef5f7 80%)}
+.ws .ws-pt[aria-selected=true] {background:#c8e0ec;border-color:#8eb0c2;box-shadow:inset 3px 0 #346584}
+.ws .ws-pt[aria-selected=true] em {background:#376784;color:#fff}
+.ws .ws-kpi strong {color:#284f67}
+.ws .ws-card:has(.ws-chart){background:linear-gradient(170deg,#fff 30%,#edf5f8)}
+.ws .ws-cross{background:#507c958c}
+.ws .ws-tip {z-index:1}
+.ws-tabs .slide{display:block;left:0;background:#345f7a;box-shadow:0 1px 4px #2549602b}
+.ws .ws-tabs button[aria-selected=true]{color:white;background:transparent;box-shadow:none}
+.ws .ws-chart circle:focus-visible{outline:2px solid #345f7a;outline-offset:3px}
+/* Smooth motion and cursor glow for every button and card in the workspace */
+.ws :is(.btn,.ws-mini,.ws-play,.ws-x,.ws-pt,.ws-seg button,.ws-tabs button){position:relative;overflow:hidden;transition:transform .24s cubic-bezier(.22,1,.36,1),background-color .2s,border-color .2s,box-shadow .24s,color .2s!important}
+.ws :is(.btn,.ws-mini,.ws-play,.ws-x,.ws-pt,.ws-seg button,.ws-tabs button):after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(90px circle at var(--wgx,50%) var(--wgy,50%),rgba(255,255,255,.28),transparent 65%);opacity:0;transition:opacity .25s}
+@media(hover:hover){
+  .ws :is(.btn,.ws-mini,.ws-play,.ws-quick-btn):hover{transform:translateY(-2px);box-shadow:0 6px 16px #183a4e1f}
+  .ws :is(.btn,.ws-mini,.ws-play,.ws-x,.ws-pt,.ws-seg button,.ws-tabs button):hover:after{opacity:1}
+  .ws .ws-x:hover{transform:rotate(90deg) scale(1.04)}
+  .ws .ws-card:hover{transform:translateY(-2px);border-color:#b2cad5;box-shadow:0 8px 22px #14324412}
+  .ws .ws-kpi:hover{background:#f5fafc}
+}
+.ws :is(.btn,.ws-mini,.ws-play,.ws-x,.ws-pt,.ws-seg button):active{transform:scale(.97)!important}
+.ws-overview-extra .ws-card{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+@keyframes chart-trace {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes panel-arrive {from{opacity:.6;translate:0 5px}to{opacity:1;translate:0}}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-calm]) .ws-panel.on {animation:panel-arrive .22s ease-out}
+  html:not([data-calm]) .ws-chart .ln {stroke-dasharray:1;animation:chart-trace .52s ease-out both}
+  html:not([data-calm]) .ws-pt {transition:background-color .18s,border-color .18s}
+}
+[data-calm] .ws-tabs .slide{transition:none}
+@media(prefers-reduced-motion:reduce){.ws-tabs .slide{transition:none}}
