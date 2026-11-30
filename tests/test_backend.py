@@ -40,9 +40,11 @@ def test_mock_confirmation_and_private_playback():
     assert r['simulated'] and r['source']=='simulated' and r['status']=='pending' and r['color']=='review' and r['recognition'] is None
     assert client.get('/api/audio/'+r['id']).status_code==401
     dt=TestClient(app);assert dt.post('/api/demo/therapist').status_code==200
-    assert dt.get('/api/audio/'+r['id']).status_code==200
-    assert c.post('/api/attempts/'+r['id']+'/confirm',json={'accepted':False}).json()['status']=='rejected'
+    assert dt.get('/api/audio/'+r['id']).status_code==403
     pid=c.get('/api/me').json()['id']
+    assert c.post('/api/attempts/'+r['id']+'/confirm',json={'accepted':False}).json()['status']=='rejected'
+    assert c.post('/api/demo/therapist').status_code==200
+    assert c.get('/api/audio/'+r['id']).status_code==200
     d=c.get('/api/patients/'+pid).json();a=next(a for a in d['attempts'] if a['id']==r['id']);assert a['confirmed']==0
 
 def test_client_transcript_fallback_and_rate_limit(monkeypatch):
@@ -269,11 +271,10 @@ def test_dictate_queue_and_digest(monkeypatch):
     assert r.status_code == 200
     assert r.json()['transcript'] == 'नमस्ते'
     assert r.json()['source'] == 'device'
-    t = TestClient(app)
-    assert t.post('/api/demo/therapist').status_code == 200
-    q = t.get('/api/therapist/queue')
+    assert p.post('/api/demo/therapist').status_code == 200
+    q = p.get('/api/therapist/queue')
     assert q.status_code == 200 and 'items' in q.json()
-    dg = t.get(f'/api/patients/{pid}/digest')
+    dg = p.get(f'/api/patients/{pid}/digest')
     assert dg.status_code == 200 and 'digest_text' in dg.json()
 
 
@@ -296,9 +297,33 @@ def test_encrypted_audio_demo_isolation_and_approve_all():
     assert dl.status_code == 200 and dl.content[:4] == b'RIFF'
     ph = p.post('/api/my-phrases', json={'text': 'चाय दीजिए', 'roman': '', 'shared': True})
     assert ph.status_code == 200
-    t = TestClient(app)
-    assert t.post('/api/demo/therapist').status_code == 200
-    pts = [x['id'] for x in t.get('/api/patients').json()]
+    # Second visitor with demo-therapist CANNOT read visitor 1's patient details or audio
+    t2 = TestClient(app)
+    assert t2.post('/api/demo/therapist').status_code == 200
+    assert pid not in {x['id'] for x in t2.get('/api/patients').json()}
+    assert t2.get(f'/api/patients/{pid}').status_code == 403
+    assert t2.get(f'/api/audio/{aid}').status_code == 403
+    # Visitor 1 switching to demo-therapist CAN access their own demo patient and approve phrases
+    assert p.post('/api/demo/therapist').status_code == 200
+    pts = [x['id'] for x in p.get('/api/patients').json()]
     assert set(pts).issubset({'demo-patient', 'demo-1', 'demo-2', pid})
-    ap = t.post(f'/api/patients/{pid}/approve-phrases')
+    ap = p.post(f'/api/patients/{pid}/approve-phrases')
     assert ap.status_code == 200 and ap.json()['approved'] >= 1
+
+
+def test_simulated_disabled_when_demo_mode_false(monkeypatch):
+    import backend.app as app_mod
+    t = therapist(); code = t.post('/api/invites').json()['code']; p = TestClient(app)
+    assert p.post('/api/join', json={'name': 'RealUser', 'code': code, 'language': 'en-IN', 'consent': True, 'caregiver': False, 'login': 'ru_' + secrets.token_hex(4), 'password': 'Averylongpass123'}).status_code == 200
+    sid = p.post('/api/sessions').json()['id']
+    monkeypatch.setattr(app_mod, 'DEMO', False)
+    monkeypatch.setattr(app_mod, 'KEY', '')
+    sc = p.post('/score', files={'audio': ('r.wav', wav(), 'audio/wav')}, data={
+        'language': 'en-IN', 'target_phrase': 'Good morning', 'session_id': sid,
+        'kind': 'sentence', 'metrics': json.dumps({'db': -28, 'noise': -60, 'duration': 2.0, 'voiced': 1.2, 'pauses': 0}),
+        'request_id': secrets.token_hex(8)
+    })
+    assert sc.status_code == 200
+    body = sc.json()
+    assert body['simulated'] is False
+    assert body['status'] == 'review'

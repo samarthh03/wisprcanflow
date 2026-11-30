@@ -2,7 +2,9 @@
 
 **Daily speech practice at home, between therapy sessions — in the language you think in.**
 
-Live demo: `<URL to be added>`
+Live demo: https://wisprcanflow.onrender.com
+
+*(Lead flow: Parkinson's home practice — language selection → recording → live transcription → feedback → therapist review. Stuttering, childhood apraxia, and aphasia are included as experimental extensions.)*
 
 ## The Problem & Solution
 
@@ -38,22 +40,22 @@ flowchart LR
 - Shares an explicit interface catalogue across English, Hindi, Bengali, Marathi and Telugu. Language selection updates landing navigation, instructions, examples, forms, FAQs and practice/profile/caregiver/dashboard labels. Names, authored notes and original practice phrases are preserved.
 - `scripts/i18n/interface.tsv` is the editable translation source; builds generate `frontend/src/interface.json` and the plain-HTML translation adapter. No translation API or online font request is required. Translations need native-speaker review before a patient pilot.
 
-## Installing the landing-page fix
-
-Stop the previous server with Ctrl+C. Extract this ZIP into a **new folder** and run the commands below from its `Our-solution` folder. The launcher prints the exact folder it serves. This avoids accidentally continuing to run an older extracted copy. If an old page remains open, use Cmd+Shift+R on Mac (Ctrl+Shift+R on Windows/Linux).
-
-This release embeds the landing translation catalogue and versions the landing CSS/JS by their content. Mutable assets are served with `Cache-Control: no-store`. Language selection translates the landing page independently of the microphone and decoration code. The blurred scroll-text reveal and cursor-driven contour distortion have been removed; a slow whole-background animation remains.
-
 ## Quick Start
 
 ### Windows
-Double-click **`start-windows.bat`**. It creates `.venv`, installs backend dependencies, builds or serves the prebuilt `frontend/out`, and opens the app on an available local port starting at **8130**.
+Double-click **`start-windows.bat`**. It creates `.venv`, installs backend dependencies, builds `frontend/out` if not yet built, and opens the app on an available local port starting at **8130**.
 
 ### macOS / Linux
+```sh
+./start.sh
+```
+Or manually:
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r backend/requirements.txt
+npm ci --prefix frontend --no-audit --no-fund
+npm run build --prefix frontend
 python run_local.py
 ```
 
@@ -64,11 +66,10 @@ docker compose up --build
 Docker and `start.sh` serve on port **8000**; `run_local.py` auto-selects an available local port starting at **8130**.
 
 ### Rebuilding the Frontend
-`frontend/out` is prebuilt in the repository. To rebuild after editing `frontend/src`:
+`frontend/out` is generated from `frontend/src` and `frontend/public` (excluded from Git). Build it on a fresh clone or after editing frontend files:
 ```sh
-cd frontend
-npm ci
-npm run build
+npm ci --prefix frontend --no-audit --no-fund
+npm run build --prefix frontend
 ```
 
 ## Demo Mode vs. Real Mode & Scoring Sources

@@ -150,7 +150,10 @@ def patient(req,pid=None):
     u=user(req); pid=pid or u['id']
     with db() as c: p=c.execute('SELECT p.*,u.name FROM patients p JOIN users u ON p.id=u.id WHERE p.id=?',(pid,)).fetchone()
     if u['id']=='demo-therapist':
-        if not p or not pid.startswith('demo-'): raise HTTPException(403,'Demo therapist may only access demo patients')
+        allowed_demo={'demo-patient','demo-1','demo-2'}
+        demo_pid=req.cookies.get('demo_pid','')
+        if demo_pid: allowed_demo.add(demo_pid)
+        if not p or pid not in allowed_demo: raise HTTPException(403,'Demo therapist may only access your own demo patient and sample patients')
         return dict(p)
     if not p or not ((u['role']=='patient' and u['id']==pid) or (u['role']=='therapist' and p['therapist']==u['id'])): raise HTTPException(403,'Not linked to this patient')
     return dict(p)
@@ -309,7 +312,7 @@ async def score(request:Request,audio:UploadFile=File(...),language:str=Form(...
                 provider_failed=True; base['reason']='provider_unavailable'
         if not base['transcript'] and client_transcript.strip():
             base['transcript']=client_transcript.strip(); base['source']='device'; base.pop('reason',None)
-        if not base['transcript'] and not KEY and not provider_failed:
+        if DEMO and not base['transcript'] and not KEY and not provider_failed:
             # Demo-only simulated result: never gives fake 100% or feeds progress charts.
             base['transcript']=target_phrase; base['simulated']=True; base['source']='simulated'; base['color']='review'
         elif not base['transcript']:
